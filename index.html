@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>You Can Do It</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(17, 25, 40, 0.85);
+      --border: rgba(0, 255, 170, 0.25);
+      --accent: #00ffaa;
+      --cyan: #00d4ff;
+      --text: #eef6ff;
+      --muted: #93a4bc;
+      --warn: #ffbe0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #0f1d36, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container { max-width: 500px; margin: 0 auto; }
+
+    /* App Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
+    }
+    .app-hero { display: flex; gap: 14px; align-items: center; }
+    .app-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.3);
+    }
+    .app-meta h1 { font-size: 20px; margin-bottom: 4px; color: var(--accent); }
+    .rating { color: var(--warn); font-size: 13px; margin-bottom: 6px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(0, 255, 170, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(0, 255, 170, 0.35);
+    }
+
+    /* Screenshots */
+    .shots-title { font-size: 13px; color: var(--muted); margin: 16px 0 8px; font-weight: 600; }
+    .shots {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+    }
+    .shots img {
+      width: 190px;
+      height: 340px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      scroll-snap-align: start;
+      cursor: pointer;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    /* Download Button */
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      color: #031016;
+      margin-top: 14px;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    /* Fullscreen Image Viewer */
+    #imgModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.92);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #imgModal img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 12px;
+      border: 1px solid var(--cyan);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- सिर्फ एक एप्लीकेशन -->
+    <div class="card" id="appCard">
+      <div class="app-hero">
+        <img class="app-icon" src="app.jpg" alt="App Icon">
+        <div class="app-meta">
+          <h1>You Can Do It</h1>
+          <div class="rating">★★★★★ 4.9</div>
+          <span class="badge">Android APK</span>
+        </div>
+      </div>
+
+      <p class="desc">
+        वीडियो के हिसाब से तैयार किया गया ऑफिशियल ऐप। नीचे स्क्रीनशॉट्स पर क्लिक करके बड़ा देख सकते हैं।
+      </p>
+
+      <div class="shots-title">Screenshots</div>
+      <div class="shots">
+        <img src="Pot1.jpg" alt="Screenshot 1" onclick="openModal(this.src)">
+        <img src="Pot2.jpg" alt="Screenshot 2" onclick="openModal(this.src)">
+        <img src="Pot3.jpg" alt="Screenshot 3" onclick="openModal(this.src)">
+      </div>
+
+      <button class="btn" onclick="downloadApk()">Download APK</button>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Preview -->
+  <div id="imgModal" onclick="this.style.display='none'">
+    <img id="modalImg" src="" alt="Preview">
+  </div>
+
+  <script>
+    function openModal(src) {
+      document.getElementById("modalImg").src = src;
+      document.getElementById("imgModal").style.display = "flex";
+    }
+
+    function downloadApk() {
+      // यहाँ अपने APK का डायरेक्ट डाउनलोड लिंक डालें
+      const apkLink = "https://example.com/your-app.apk";
+      window.open(apkLink, "_blank");
+    }
+  </script>
+</body>
+</html>
