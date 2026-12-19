@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload App - App Store Pro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <a class="brand" href="index.html">⚡ App Store Pro</a>
+  <button class="profile-btn" id="profileBtn" onclick="toggleAccount()">👤 लॉगिन करें</button>
+</header>
+
+<div class="container">
+  <!-- बिना लॉगिन के केवल यह दिखेगा -->
+  <section id="loginBox" class="card">
+    <h3>🔒 लॉगिन ज़रूरी है</h3>
+    <p style="font-size:13px; color:var(--muted); margin:8px 0;">
+      ऐप अपलोड करने के लिए पहले अपना अकाउंट लॉगिन करें। बिना लॉगिन के अपलोड फ़ॉर्म नहीं खुलेगा।
+    </p>
+    <label>आपका नाम या ईमेल</label>
+    <input type="text" id="loginName" placeholder="अपना नाम या ईमेल लिखें" />
+    <button class="btn btn-neon" onclick="doLogin()">लॉगिन करें</button>
+  </section>
+
+  <!-- लॉगिन के बाद ही यह दिखेगा -->
+  <section id="uploadArea" class="hidden">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <b id="loggedName">👤 यूज़र</b>
+        <div style="font-size:12px; color:var(--muted);">अब आप कोई भी ऐप अपलोड व अपडेट कर सकते हैं</div>
+      </div>
+      <button class="btn btn-danger btn-sm" style="margin-top:0;" onclick="doLogout()">लॉगआउट</button>
+    </div>
+
+    <div class="card">
+      <h3>📤 नया ऐप अपलोड करें</h3>
+      <label>ऐप का नाम / टाइटल *</label>
+      <input type="text" id="upTitle" placeholder="जैसे: Neha AI" />
+
+      <label>ऐप वर्जन (APK Version) *</label>
+      <input type="text" id="upVersion" placeholder="जैसे: 1.0.0" />
+
+      <label>APK डाउनलोड लिंक *</label>
+      <input type="url" id="upApkLink" placeholder="https://..." />
+
+      <label>वीडियो लिंक (YouTube / अन्य)</label>
+      <input type="url" id="upVideo" placeholder="https://youtu.be/..." />
+
+      <label>ऐप का विवरण (Description)</label>
+      <textarea id="upDesc" rows="3" placeholder="ऐप के बारे में लिखें..."></textarea>
+
+      <label>गैलरी से ऐप फोटो (Icon) चुनें *</label>
+      <input type="file" id="upIcon" accept="image/*" onchange="previewImages(this, 'iconPrev', 1)" />
+      <div id="iconPrev" class="preview-row"></div>
+
+      <label>गैलरी से स्क्रीनशॉट चुनें (अधिकतम 3)</label>
+      <input type="file" id="upShots" accept="image/*" multiple onchange="previewImages(this, 'shotPrev', 3)" />
+      <div id="shotPrev" class="preview-row"></div>
+
+      <button class="btn btn-neon" onclick="submitApp()">🚀 ऐप अपलोड करें</button>
+    </div>
+
+    <div class="card">
+      <h3>🔄 मेरे ऐप्स (वर्जन अपडेट करें)</h3>
+      <div id="myAppsList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <a href="index.html">🏠<span>होम</span></a>
+  <a href="upload.html" class="active">📤<span>अपलोड</span></a>
+  <a href="status.html">📄<span>रीज़न/स्टेटस</span></a>
+</nav>
+
+<script src="config.js"></script>
+<script>
+  function checkAuth() {
+    updateHeaderAuth();
+    if (currentUser) {
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("uploadArea").classList.remove("hidden");
+      document.getElementById("loggedName").textContent = "👤 " + currentUser;
+      renderMyApps();
+    } else {
+      document.getElementById("loginBox").classList.remove("hidden");
+      document.getElementById("uploadArea").classList.add("hidden");
+    }
+  }
+
+  function doLogin() {
+    const name = document.getElementById("loginName").value.trim();
+    if (!name) return showToast("कृपया नाम या ईमेल डालें");
+    currentUser = name;
+    localStorage.setItem("appstore_user", name);
+    showToast("लॉगिन सफल!");
+    checkAuth();
+  }
+
+  function doLogout() {
+    currentUser = "";
+    localStorage.removeItem("appstore_user");
+    checkAuth();
+  }
+
+  function toggleAccount() {
+    if (currentUser) doLogout();
+  }
+
+  async function previewImages(input, targetId, max) {
+    const box = document.getElementById(targetId);
+    box.innerHTML = "";
+    for (const f of Array.from(input.files).slice(0, max)) {
+      const img = document.createElement("img");
+      img.src = await fileToBase64(f);
+      box.appendChild(img);
+    }
+  }
+
+  async function submitApp() {
+    if (!currentUser) return showToast("पहले लॉगिन करें");
+    const title = document.getElementById("upTitle").value.trim();
+    const version = document.getElementById("upVersion").value.trim();
+    const apkLink = document.getElementById("upApkLink").value.trim();
+    const video = document.getElementById("upVideo").value.trim();
+    const desc = document.getElementById("upDesc").value.trim();
+    const iconFile = document.getElementById("upIcon").files[0];
+    const shotFiles = Array.from(document.getElementById("upShots").files).slice(0, 3);
+
+    if (!title || !version || !apkLink || !iconFile) {
+      return showToast("टाइटल, वर्जन, APK लिंक और फोटो ज़रूर भरें");
+    }
+
+    const icon = await fileToBase64(iconFile);
+    const screenshots = [];
+    for (const f of shotFiles) screenshots.push(await fileToBase64(f));
+
+    apps.unshift({
+      id: "app_" + Date.now(),
+      owner: currentUser,
+      title, version, apkLink, video, desc, icon, screenshots,
+      status: "pending", private: false,
+      reason: "जाँच के लिए पेंडिंग है",
+      downloads: 0,
+      createdAt: new Date().toLocaleString("hi-IN")
+    });
+
+    await saveApps();
+    location.href = "status.html";
+  }
+
+  function renderMyApps() {
+    const box = document.getElementById("myAppsList");
+    const mine = apps.filter(a => a.owner === currentUser);
+    if (mine.length === 0) {
+      box.innerHTML = `<div style="font-size:13px; color:var(--muted);">आपने अभी कोई ऐप अपलोड नहीं किया है।</div>`;
+      return;
+    }
+    box.innerHTML = mine.map(a => `
+      <div class="card" style="padding:12px;">
+        <b>${a.title}</b> (मौजूदा वर्जन: v${a.version})
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="ver_${a.id}" placeholder="नया वर्जन जैसे 2.0.0" style="padding:6px; font-size:12px;" />
+          <button class="btn btn-neon btn-sm" style="margin-top:0;" onclick="updateMyVersion('${a.id}')">अपडेट</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function updateMyVersion(id) {
+    const newVer = document.getElementById("ver_" + id).value.trim();
+    if (!newVer) return showToast("नया वर्जन लिखें");
+    const app = apps.find(a => a.id === id);
+    if (app) { app.version = newVer; await saveApps(); renderMyApps(); }
+  }
+
+  window.addEventListener("load", async () => {
+    await loadApps();
+    checkAuth();
+  });
+</script>
+</body>
+</html>
