@@ -4,7 +4,7 @@
   --warn: #ffa502; --text: #f1f5f9; --muted: #94a3b8;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-body { background: var(--bg); color: var(--text); padding-bottom: 85px; min-height: 100vh; }
+body { background: var(--bg); color: var(--text); padding-bottom: 110px; min-height: 100vh; }
 header {
   position: sticky; top: 0; z-index: 50; background: rgba(7, 9, 15, 0.94);
   backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
@@ -69,7 +69,19 @@ nav a {
 }
 nav a.active { color: var(--neon); }
 .hidden { display: none !important; }
-.admin-trigger { text-align: center; margin-top: 28px; font-size: 12px; color: var(--muted); cursor: pointer; text-decoration: underline; opacity: 0.75; }
+.admin-trigger {
+  position: fixed;
+  bottom: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  opacity: 0.75;
+  z-index: 55;
+  white-space: nowrap;
+}
 .toast {
   position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
   background: var(--neon); color: #000; padding: 10px 18px; border-radius: 30px;
