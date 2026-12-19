@@ -36,18 +36,28 @@ async function loadApps() {
       fileSha = data.sha;
       const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
       apps = JSON.parse(decoded);
-      localStorage.setItem("appstore_apps", JSON.stringify(apps));
+      try { localStorage.setItem("appstore_apps", JSON.stringify(apps)); } catch (e) {}
       return apps;
     }
   } catch (e) {}
-  apps = JSON.parse(localStorage.getItem("appstore_apps") || "[]");
+  try {
+    apps = JSON.parse(localStorage.getItem("appstore_apps") || "[]");
+  } catch (e) {
+    apps = [];
+  }
   return apps;
 }
 
 async function saveApps() {
-  localStorage.setItem("appstore_apps", JSON.stringify(apps));
+  // localStorage फुल होने पर भी एरर नहीं आएगा
+  try {
+    localStorage.setItem("appstore_apps", JSON.stringify(apps));
+  } catch (e) {
+    console.warn("LocalStorage full, saving directly to GitHub...");
+  }
+
   if (!GH.token) {
-    showToast("⚠️ GitHub Token सेट नहीं है (केवल इसी फ़ोन में सेव हुआ)");
+    showToast("⚠️ GitHub Token सेट नहीं है! एडमिन पैनल में Token डालें।");
     return false;
   }
   try {
@@ -131,10 +141,29 @@ function uploadApkToGitHub(file, onProgress) {
   });
 }
 
-function fileToBase64(file) {
-  return new Promise((res) => {
+// फोटो और स्क्रीनशॉट को ऑटो-कम्प्रेस (छोटा) करने वाला फ़ंक्शन ताकि quota एरर न आए
+function fileToBase64(file, maxWidth = 600, quality = 0.65) {
+  return new Promise((resolve) => {
     const r = new FileReader();
-    r.onload = () => res(r.result);
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let w = img.width;
+        let h = img.height;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve(r.result);
+      img.src = r.result;
+    };
     r.readAsDataURL(file);
   });
 }
