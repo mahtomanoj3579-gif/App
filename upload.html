@@ -14,19 +14,25 @@
 </header>
 
 <div class="container">
-  <!-- बिना लॉगिन के केवल यूज़रनेम और पासवर्ड लॉगिन दिखेगा -->
+  <!-- दो अलग ऑप्शन: पुराना लॉगिन और नया अकाउंट -->
   <section id="loginBox" class="card">
-    <h3>🔒 लॉगिन / नया अकाउंट</h3>
-    <p style="font-size:13px; color:var(--muted); margin:8px 0;">
-      कोई भी <b>यूज़रनेम</b> और <b>पासवर्ड</b> डालें। दोबारा लॉगिन करने पर <b>वही पासवर्ड</b> डालना होगा, नहीं तो लॉगिन नहीं होगा।
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button id="tabLoginBtn" class="btn btn-neon btn-sm" style="flex:1; margin-top:0;" onclick="setAuthMode('login')">🔑 लॉगिन</button>
+      <button id="tabSignupBtn" class="btn btn-outline btn-sm" style="flex:1; margin-top:0;" onclick="setAuthMode('signup')">✨ नया अकाउंट</button>
+    </div>
+
+    <h3 id="authTitle">🔒 लॉगिन करें (पुराना अकाउंट)</h3>
+    <p id="authDesc" style="font-size:13px; color:var(--muted); margin:6px 0 10px;">
+      दोबारा लॉगिन करने के लिए अपना सही <b>यूज़रनेम</b> और <b>पासवर्ड</b> डालें।
     </p>
+
     <label>यूज़रनेम (Username) *</label>
     <input type="text" id="loginUser" placeholder="अपना यूज़रनेम लिखें" />
 
     <label>पासवर्ड (Password) *</label>
     <input type="password" id="loginPass" placeholder="अपना पासवर्ड लिखें" />
 
-    <button class="btn btn-neon" onclick="doLogin()">लॉगिन / अकाउंट बनाएँ</button>
+    <button id="authSubmitBtn" class="btn btn-neon" onclick="handleAuth()">लॉगिन करें</button>
     <div id="loginMsg" style="font-size:13px; color:var(--danger); margin-top:8px; text-align:center;"></div>
   </section>
 
@@ -90,6 +96,73 @@
 <script src="config.js"></script>
 <script>
   let editingAppId = null;
+  let authMode = "login"; // 'login' या 'signup'
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const msg = document.getElementById("loginMsg");
+    msg.textContent = "";
+
+    const tabLogin = document.getElementById("tabLoginBtn");
+    const tabSignup = document.getElementById("tabSignupBtn");
+    const title = document.getElementById("authTitle");
+    const desc = document.getElementById("authDesc");
+    const btn = document.getElementById("authSubmitBtn");
+
+    if (mode === "login") {
+      tabLogin.className = "btn btn-neon btn-sm";
+      tabSignup.className = "btn btn-outline btn-sm";
+      title.textContent = "🔒 लॉगिन करें (पुराना अकाउंट)";
+      desc.innerHTML = "दोबारा लॉगिन करने के लिए अपना सही <b>यूज़रनेम</b> और <b>पासवर्ड</b> डालें।";
+      btn.textContent = "लॉगिन करें";
+      btn.className = "btn btn-neon";
+    } else {
+      tabLogin.className = "btn btn-outline btn-sm";
+      tabSignup.className = "btn btn-cyan btn-sm";
+      title.textContent = "✨ नया अकाउंट बनाएँ";
+      desc.innerHTML = "कोई भी <b>यूज़रनेम</b> और <b>पासवर्ड</b> डालें — बिना किसी मैच के सीधा लॉगिन हो जाएगा।";
+      btn.textContent = "नया अकाउंट बनाएँ और लॉगिन करें";
+      btn.className = "btn btn-cyan";
+    }
+  }
+
+  function handleAuth() {
+    const username = document.getElementById("loginUser").value.trim().toLowerCase();
+    const pass = document.getElementById("loginPass").value;
+    const msg = document.getElementById("loginMsg");
+    msg.textContent = "";
+
+    if (!username || !pass) {
+      msg.textContent = "कृपया यूज़रनेम और पासवर्ड दोनों भरें!";
+      return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("appstore_users") || "{}");
+
+    if (authMode === "login") {
+      // पुराने अकाउंट के लिए मैच चेक होगा
+      if (!users[username]) {
+        msg.textContent = "यह यूज़रनेम नहीं मिला। ऊपर '✨ नया अकाउंट' पर क्लिक करें।";
+        return;
+      }
+      if (users[username] !== pass) {
+        msg.textContent = "❌ गलत पासवर्ड! इस यूज़रनेम का सही पासवर्ड डालें।";
+        showToast("गलत पासवर्ड!");
+        return;
+      }
+      showToast("✅ लॉगिन सफल!");
+    } else {
+      // नया अकाउंट: कोई मैच चेक नहीं, सीधे सेव और लॉगिन
+      users[username] = pass;
+      localStorage.setItem("appstore_users", JSON.stringify(users));
+      showToast("✅ नया अकाउंट बन गया और लॉगिन सफल!");
+    }
+
+    currentUser = username;
+    localStorage.setItem("appstore_user", username);
+    document.getElementById("loginPass").value = "";
+    checkAuth();
+  }
 
   function checkAuth() {
     updateHeaderAuth();
@@ -103,38 +176,6 @@
       document.getElementById("loginBox").classList.remove("hidden");
       document.getElementById("uploadArea").classList.add("hidden");
     }
-  }
-
-  function doLogin() {
-    const username = document.getElementById("loginUser").value.trim().toLowerCase();
-    const pass = document.getElementById("loginPass").value;
-    const msg = document.getElementById("loginMsg");
-    msg.textContent = "";
-
-    if (!username || !pass) {
-      msg.textContent = "कृपया यूज़रनेम और पासवर्ड दोनों भरें!";
-      return;
-    }
-
-    let users = JSON.parse(localStorage.getItem("appstore_users") || "{}");
-
-    if (users[username]) {
-      if (users[username] !== pass) {
-        msg.textContent = "❌ गलत पासवर्ड! इस यूज़रनेम का सही पासवर्ड डालें।";
-        showToast("गलत पासवर्ड!");
-        return;
-      }
-      showToast("✅ लॉगिन सफल!");
-    } else {
-      users[username] = pass;
-      localStorage.setItem("appstore_users", JSON.stringify(users));
-      showToast("✅ नया अकाउंट बन गया और लॉगिन सफल!");
-    }
-
-    currentUser = username;
-    localStorage.setItem("appstore_user", username);
-    document.getElementById("loginPass").value = "";
-    checkAuth();
   }
 
   function doLogout() {
