@@ -3,15 +3,15 @@ const GH_DEFAULT_USER = "mahtomanoj3579-gif";
 const GH_DEFAULT_REPO = "App";
 const GH_FILE = "apps.json";
 
-let GH = {
+var GH = {
   user: localStorage.getItem("gh_user") || GH_DEFAULT_USER,
   repo: localStorage.getItem("gh_repo") || GH_DEFAULT_REPO,
   token: localStorage.getItem("gh_token") || ""
 };
 
-let currentUser = localStorage.getItem("appstore_user") || "";
-let apps = [];
-let fileSha = null;
+var currentUser = localStorage.getItem("appstore_user") || "";
+var apps = [];
+var fileSha = null;
 
 function showToast(msg) {
   let t = document.getElementById("toast");
@@ -123,16 +123,15 @@ function fileToBase64(file) {
 function updateHeaderAuth() {
   const btn = document.getElementById("profileBtn");
   if (!btn) return;
-  if (currentUser) {
+  const user = localStorage.getItem("appstore_user") || "";
+  currentUser = user;
+  if (user) {
     const names = JSON.parse(localStorage.getItem("appstore_names") || "{}");
-    const displayName = names[currentUser] || currentUser.split("@")[0];
+    const displayName = names[user] || user;
     btn.textContent = "👤 " + displayName;
     btn.onclick = () => { location.href = "profile.html"; };
   } else {
     btn.textContent = "👤 लॉगिन करें";
     btn.onclick = () => { location.href = "upload.html"; };
-  }
-}
-entUser : "👤 लॉगिन करें";
   }
 }
