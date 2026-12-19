@@ -76,6 +76,9 @@
 
       <button type="button" class="btn btn-neon" id="submitBtn" onclick="submitApp()">🚀 APK अपलोड करें</button>
       <div id="uploadStatus" style="font-size:13px; color:var(--cyan); margin-top:10px; text-align:center;"></div>
+      <div id="progressWrap" class="hidden" style="background:#1e293b; border-radius:10px; height:14px; margin-top:8px; overflow:hidden;">
+        <div id="progressBar" style="width:0%; height:100%; background:#00ff99; transition:width 0.2s;"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -219,6 +222,8 @@
     document.getElementById("upShots").value = "";
     document.getElementById("iconPrev").innerHTML = app.icon ? `<img src="${app.icon}" />` : "";
     document.getElementById("shotPrev").innerHTML = (app.screenshots || []).map(s => `<img src="${s}" />`).join("");
+    document.getElementById("uploadStatus").textContent = "";
+    document.getElementById("progressWrap").classList.add("hidden");
     document.getElementById("formCard").scrollIntoView({ behavior: "smooth" });
   }
 
@@ -236,6 +241,8 @@
     document.getElementById("upDesc").value = "";
     document.getElementById("iconPrev").innerHTML = "";
     document.getElementById("shotPrev").innerHTML = "";
+    document.getElementById("uploadStatus").textContent = "";
+    document.getElementById("progressWrap").classList.add("hidden");
   }
 
   async function submitApp() {
@@ -250,30 +257,47 @@
     const shotFiles = Array.from(document.getElementById("upShots").files).slice(0, 3);
     const btn = document.getElementById("submitBtn");
     const status = document.getElementById("uploadStatus");
+    const pWrap = document.getElementById("progressWrap");
+    const pBar = document.getElementById("progressBar");
 
     if (!title || !version) { status.textContent = "नाम और वर्जन भरें!"; return; }
     if (!editingAppId && (!apkFile || !iconFile)) { status.textContent = "APK और फोटो ज़रूर चुनें!"; return; }
 
     btn.disabled = true;
-    status.textContent = "⏳ सेव हो रहा है...";
+    status.textContent = "⏳ तैयारी हो रही है...";
+    pWrap.classList.add("hidden");
+    pBar.style.width = "0%";
+
     try {
       if (editingAppId) {
         const app = apps.find(a => a.id === editingAppId);
         if (!app) throw new Error("ऐप नहीं मिला!");
         app.title = title; app.version = version; app.video = video; app.desc = desc;
-        if (apkFile) app.apkLink = await uploadApkToGitHub(apkFile);
+        if (apkFile) {
+          pWrap.classList.remove("hidden");
+          app.apkLink = await uploadApkToGitHub(apkFile, (percent) => {
+            pBar.style.width = percent + "%";
+            status.textContent = `⏳ नई APK अपलोड हो रही है: ${percent}%`;
+          });
+        }
         if (iconFile) app.icon = await fileToBase64(iconFile);
         if (shotFiles.length > 0) {
           const ns = [];
           for (const f of shotFiles) ns.push(await fileToBase64(f));
           app.screenshots = ns;
         }
+        status.textContent = "⏳ डेटा GitHub पर सेव हो रहा है...";
         await saveApps();
         status.textContent = "✅ ऐप अपडेट हो गया!";
         cancelEdit();
         renderMyApps();
       } else {
-        const apkLink = await uploadApkToGitHub(apkFile);
+        pWrap.classList.remove("hidden");
+        const apkLink = await uploadApkToGitHub(apkFile, (percent) => {
+          pBar.style.width = percent + "%";
+          status.textContent = `⏳ APK अपलोड हो रहा है: ${percent}%`;
+        });
+        status.textContent = "⏳ फोटो और जानकारी सेव हो रही है...";
         const icon = await fileToBase64(iconFile);
         const screenshots = [];
         for (const f of shotFiles) screenshots.push(await fileToBase64(f));
@@ -288,6 +312,7 @@
       }
     } catch (err) {
       status.textContent = "❌ " + err.message;
+      pWrap.classList.add("hidden");
     } finally {
       btn.disabled = false;
     }
