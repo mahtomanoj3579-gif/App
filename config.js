@@ -78,7 +78,6 @@ async function saveApps() {
   }
 }
 
-// डायरेक्ट APK फ़ाइल को GitHub के apks/ फ़ोल्डर में अपलोड करने का फ़ंक्शन
 async function uploadApkToGitHub(file) {
   if (!GH.token) {
     throw new Error("GitHub Token सेट नहीं है! पहले एडमिन पैनल में Token डालें।");
@@ -88,10 +87,7 @@ async function uploadApkToGitHub(file) {
 
   const base64Data = await new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result.split(",")[1];
-      resolve(result);
-    };
+    reader.onload = () => resolve(reader.result.split(",")[1]);
     reader.onerror = () => reject(new Error("फ़ाइल पढ़ने में दिक्कत आई"));
     reader.readAsDataURL(file);
   });
@@ -126,7 +122,17 @@ function fileToBase64(file) {
 
 function updateHeaderAuth() {
   const btn = document.getElementById("profileBtn");
-  if (btn) {
-    btn.textContent = currentUser ? "👤 " + currentUser : "👤 लॉगिन करें";
+  if (!btn) return;
+  if (currentUser) {
+    const names = JSON.parse(localStorage.getItem("appstore_names") || "{}");
+    const displayName = names[currentUser] || currentUser.split("@")[0];
+    btn.textContent = "👤 " + displayName;
+    btn.onclick = () => { location.href = "profile.html"; };
+  } else {
+    btn.textContent = "👤 लॉगिन करें";
+    btn.onclick = () => { location.href = "upload.html"; };
+  }
+}
+entUser : "👤 लॉगिन करें";
   }
 }
