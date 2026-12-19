@@ -10,21 +10,21 @@
 
 <header>
   <a class="brand" href="index.html">⚡ App Store Pro</a>
-  <button class="profile-btn" id="profileBtn" onclick="toggleAccount()">👤 लॉगिन करें</button>
+  <button class="profile-btn" id="profileBtn" onclick="location.href='profile.html'">👤 लॉगिन करें</button>
 </header>
 
 <div class="container">
-  <!-- बिना लॉगिन के केवल यह दिखेगा -->
+  <!-- बिना लॉगिन के केवल यूज़रनेम और पासवर्ड लॉगिन दिखेगा -->
   <section id="loginBox" class="card">
     <h3>🔒 लॉगिन / नया अकाउंट</h3>
     <p style="font-size:13px; color:var(--muted); margin:8px 0;">
-      पहली बार अपना ईमेल और पासवर्ड डालें। दोबारा लॉगिन करने पर <b>ईमेल और पासवर्ड दोनों मैच</b> होना ज़रूरी है।
+      कोई भी <b>यूज़रनेम</b> और <b>पासवर्ड</b> डालें। दोबारा लॉगिन करने पर <b>वही पासवर्ड</b> डालना होगा, नहीं तो लॉगिन नहीं होगा।
     </p>
-    <label>ईमेल (Email) *</label>
-    <input type="email" id="loginEmail" placeholder="example@gmail.com" />
+    <label>यूज़रनेम (Username) *</label>
+    <input type="text" id="loginUser" placeholder="अपना यूज़रनेम लिखें" />
 
     <label>पासवर्ड (Password) *</label>
-    <input type="password" id="loginPass" placeholder="अपना पासवर्ड डालें" />
+    <input type="password" id="loginPass" placeholder="अपना पासवर्ड लिखें" />
 
     <button class="btn btn-neon" onclick="doLogin()">लॉगिन / अकाउंट बनाएँ</button>
     <div id="loginMsg" style="font-size:13px; color:var(--danger); margin-top:8px; text-align:center;"></div>
@@ -54,7 +54,7 @@
 
       <label id="apkLabel">सीधे APK फ़ाइल चुनें (.apk) *</label>
       <input type="file" id="upApkFile" accept=".apk,application/vnd.android.package-archive" />
-      <div id="apkHint" style="font-size:11px; color:var(--muted); margin-top:4px;">ध्यान दें: GitHub API से एक बार में ~25MB तक की APK आसानी से अपलोड होती है।</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:4px;">ध्यान दें: GitHub API से एक बार में ~25MB तक की APK आसानी से अपलोड होती है।</div>
 
       <label>वीडियो लिंक (YouTube / अन्य - ज़रूरी नहीं)</label>
       <input type="url" id="upVideo" placeholder="https://youtu.be/..." />
@@ -96,7 +96,8 @@
     if (currentUser) {
       document.getElementById("loginBox").classList.add("hidden");
       document.getElementById("uploadArea").classList.remove("hidden");
-      document.getElementById("loggedName").textContent = "👤 " + currentUser;
+      const names = JSON.parse(localStorage.getItem("appstore_names") || "{}");
+      document.getElementById("loggedName").textContent = "👤 " + (names[currentUser] || currentUser);
       renderMyApps();
     } else {
       document.getElementById("loginBox").classList.remove("hidden");
@@ -105,36 +106,33 @@
   }
 
   function doLogin() {
-    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const username = document.getElementById("loginUser").value.trim().toLowerCase();
     const pass = document.getElementById("loginPass").value;
     const msg = document.getElementById("loginMsg");
     msg.textContent = "";
 
-    if (!email || !pass) {
-      msg.textContent = "कृपया ईमेल और पासवर्ड दोनों भरें!";
+    if (!username || !pass) {
+      msg.textContent = "कृपया यूज़रनेम और पासवर्ड दोनों भरें!";
       return;
     }
 
-    // सेव किए गए सभी अकाउंट्स निकालें
     let users = JSON.parse(localStorage.getItem("appstore_users") || "{}");
 
-    if (users[email]) {
-      // अगर ईमेल पहले से है, तो पासवर्ड मैच होना ज़रूरी है
-      if (users[email] !== pass) {
-        msg.textContent = "❌ गलत पासवर्ड! इस ईमेल के लिए सही पासवर्ड डालें।";
+    if (users[username]) {
+      if (users[username] !== pass) {
+        msg.textContent = "❌ गलत पासवर्ड! इस यूज़रनेम का सही पासवर्ड डालें।";
         showToast("गलत पासवर्ड!");
         return;
       }
       showToast("✅ लॉगिन सफल!");
     } else {
-      // नया ईमेल है तो पासवर्ड के साथ अकाउंट सेव कर लें
-      users[email] = pass;
+      users[username] = pass;
       localStorage.setItem("appstore_users", JSON.stringify(users));
       showToast("✅ नया अकाउंट बन गया और लॉगिन सफल!");
     }
 
-    currentUser = email;
-    localStorage.setItem("appstore_user", email);
+    currentUser = username;
+    localStorage.setItem("appstore_user", username);
     document.getElementById("loginPass").value = "";
     checkAuth();
   }
@@ -142,11 +140,8 @@
   function doLogout() {
     currentUser = "";
     localStorage.removeItem("appstore_user");
+    showToast("लॉगआउट हो गए");
     checkAuth();
-  }
-
-  function toggleAccount() {
-    if (currentUser) doLogout();
   }
 
   async function previewImages(input, targetId, max) {
@@ -182,7 +177,6 @@
     document.getElementById("iconPrev").innerHTML = app.icon ? `<img src="${app.icon}" />` : "";
     document.getElementById("shotPrev").innerHTML = (app.screenshots || []).map(s => `<img src="${s}" />`).join("");
     document.getElementById("uploadStatus").textContent = "";
-
     document.getElementById("formCard").scrollIntoView({ behavior: "smooth" });
   }
 
@@ -219,13 +213,8 @@
     const btn = document.getElementById("submitBtn");
     const status = document.getElementById("uploadStatus");
 
-    if (!title || !version) {
-      return showToast("ऐप का नाम और वर्जन ज़रूर भरें");
-    }
-
-    if (!editingAppId && (!apkFile || !iconFile)) {
-      return showToast("नए ऐप के लिए APK फ़ाइल और फोटो (Icon) ज़रूर चुनें");
-    }
+    if (!title || !version) return showToast("ऐप का नाम और वर्जन ज़रूर भरें");
+    if (!editingAppId && (!apkFile || !iconFile)) return showToast("नए ऐप के लिए APK फ़ाइल और फोटो (Icon) ज़रूर चुनें");
 
     btn.disabled = true;
     status.textContent = "⏳ सेव हो रहा है, कृपया प्रतीक्षा करें...";
@@ -234,25 +223,20 @@
       if (editingAppId) {
         const app = apps.find(a => a.id === editingAppId);
         if (!app) throw new Error("ऐप नहीं मिला!");
-
         app.title = title;
         app.version = version;
         app.video = video;
         app.desc = desc;
-
         if (apkFile) {
           status.textContent = "⏳ नई APK फ़ाइल GitHub पर अपलोड हो रही है...";
           app.apkLink = await uploadApkToGitHub(apkFile);
         }
-        if (iconFile) {
-          app.icon = await fileToBase64(iconFile);
-        }
+        if (iconFile) app.icon = await fileToBase64(iconFile);
         if (shotFiles.length > 0) {
           const newShots = [];
           for (const f of shotFiles) newShots.push(await fileToBase64(f));
           app.screenshots = newShots;
         }
-
         await saveApps();
         status.textContent = "✅ ऐप पूरी तरह अपडेट हो गया!";
         showToast("ऐप अपडेट सफल!");
@@ -262,7 +246,6 @@
         status.textContent = "⏳ APK फ़ाइल GitHub पर अपलोड हो रही है...";
         const apkLink = await uploadApkToGitHub(apkFile);
         status.textContent = "⏳ फोटो और जानकारी सेव हो रही है...";
-
         const icon = await fileToBase64(iconFile);
         const screenshots = [];
         for (const f of shotFiles) screenshots.push(await fileToBase64(f));
