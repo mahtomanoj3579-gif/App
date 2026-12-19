@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Status & Admin - App Store Pro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <a class="brand" href="index.html">⚡ App Store Pro</a>
+  <button class="profile-btn" id="profileBtn" onclick="location.href='upload.html'">👤 लॉगिन करें</button>
+</header>
+
+<div class="container">
+  <section id="statusSection">
+    <h3 style="margin-bottom:10px;">📋 ऐप स्टेटस और कारण (Reasons)</h3>
+    <div id="statusList">
+      <div class="card" style="text-align:center; color:var(--muted);">लोड हो रहा है...</div>
+    </div>
+    <div class="admin-trigger" onclick="openAdminLogin()">🔑 एडमिन राजा बाबू</div>
+  </section>
+
+  <!-- ADMIN PANEL (Password: 8409821498) -->
+  <section id="adminSection" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3>🛡️ एडमिन पैनल (राजा बाबू)</h3>
+      <button class="btn btn-outline btn-sm" style="margin-top:0;" onclick="closeAdmin()">बंद करें</button>
+    </div>
+
+    <div class="card">
+      <b style="color:var(--cyan);">⚙️ GitHub Database सेटअप</b>
+      <label>GitHub Username</label>
+      <input type="text" id="ghUser" />
+      <label>Repository Name</label>
+      <input type="text" id="ghRepo" />
+      <label>GitHub Token (repo permission वाला)</label>
+      <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" />
+      <button class="btn btn-cyan btn-sm" onclick="saveGitHubConfig()">💾 GitHub सेटिंग सेव करें</button>
+    </div>
+
+    <div id="adminAppList"></div>
+  </section>
+</div>
+
+<nav>
+  <a href="index.html">🏠<span>होम</span></a>
+  <a href="upload.html">📤<span>अपलोड</span></a>
+  <a href="status.html" class="active">📄<span>रीज़न/स्टेटस</span></a>
+</nav>
+
+<script src="config.js"></script>
+<script>
+  function renderStatus() {
+    const list = document.getElementById("statusList");
+    if (apps.length === 0) {
+      list.innerHTML = `<div class="card" style="color:var(--muted); text-align:center;">अभी कोई अपलोड रिकॉर्ड नहीं है।</div>`;
+      return;
+    }
+    list.innerHTML = apps.map(a => {
+      const bClass = a.status === "approved" ? "b-approved" : (a.status === "rejected" ? "b-rejected" : "b-pending");
+      const sLabel = a.status === "approved" ? "Approved (लाइव)" : (a.status === "rejected" ? "Rejected" : "Pending");
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>${a.title} (v${a.version})</b><span class="badge ${bClass}">${sLabel}</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px;"><b>कारण:</b> ${a.reason || "कोई कारण नहीं"}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openAdminLogin() {
+    const p = prompt("एडमिन पासवर्ड डालें:");
+    if (p === ADMIN_PASS) {
+      document.getElementById("statusSection").classList.add("hidden");
+      document.getElementById("adminSection").classList.remove("hidden");
+      document.getElementById("ghUser").value = GH.user;
+      document.getElementById("ghRepo").value = GH.repo;
+      document.getElementById("ghToken").value = GH.token;
+      renderAdmin();
+    } else if (p !== null) {
+      showToast("गलत पासवर्ड!");
+    }
+  }
+
+  function closeAdmin() {
+    document.getElementById("adminSection").classList.add("hidden");
+    document.getElementById("statusSection").classList.remove("hidden");
+    renderStatus();
+  }
+
+  function saveGitHubConfig() {
+    GH.user = document.getElementById("ghUser").value.trim();
+    GH.repo = document.getElementById("ghRepo").value.trim();
+    GH.token = document.getElementById("ghToken").value.trim();
+    localStorage.setItem("gh_user", GH.user);
+    localStorage.setItem("gh_repo", GH.repo);
+    localStorage.setItem("gh_token", GH.token);
+    showToast("GitHub सेटिंग सेव हो गई!");
+  }
+
+  function renderAdmin() {
+    const box = document.getElementById("adminAppList");
+    if (apps.length === 0) {
+      box.innerHTML = `<div class="card" style="color:var(--muted);">कोई ऐप अपलोड नहीं है।</div>`;
+      return;
+    }
+    box.innerHTML = apps.map(a => `
+      <div class="card">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <img src="${a.icon}" style="width:46px; height:46px; border-radius:10px; object-fit:cover;" />
+          <div><b>${a.title}</b> (v${a.version})<br/><span style="font-size:12px; color:var(--muted);">स्टेटस: ${a.status} | प्राइवेट: ${a.private ? "हाँ" : "नहीं"} | डाउनलोड: ${a.downloads}</span></div>
+        </div>
+        <div class="admin-row-actions">
+          <button class="btn btn-neon btn-sm" onclick="adminApprove('${a.id}')">✅ Approve</button>
+          <button class="btn btn-danger btn-sm" onclick="adminReject('${a.id}')">❌ Reject + कारण</button>
+          <button class="btn btn-cyan btn-sm" onclick="window.open('${a.apkLink}', '_blank')">⬇️ डाउनलोड जाँच</button>
+          <button class="btn btn-warn btn-sm" onclick="adminTogglePrivacy('${a.id}')">🔒 ${a.private ? "Public" : "Private"}</button>
+          <button class="btn btn-outline btn-sm" onclick="adminFakeDl('${a.id}')">📈 Fake डाउनलोड</button>
+          <button class="btn btn-danger btn-sm" onclick="adminDelete('${a.id}')">🗑️ Delete</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function adminApprove(id) {
+    const a = apps.find(x => x.id === id);
+    if (a) { a.status = "approved"; a.reason = "ऐप सही है और लाइव है।"; await saveApps(); renderAdmin(); }
+  }
+  async function adminReject(id) {
+    const a = apps.find(x => x.id === id);
+    if (!a) return;
+    const r = prompt("मना करने का कारण लिखें:", a.reason || "");
+    if (r === null) return;
+    a.status = "rejected"; a.reason = r; await saveApps(); renderAdmin();
+  }
+  async function adminTogglePrivacy(id) {
+    const a = apps.find(x => x.id === id);
+    if (a) { a.private = !a.private; await saveApps(); renderAdmin(); }
+  }
+  async function adminFakeDl(id) {
+    const a = apps.find(x => x.id === id);
+    if (!a) return;
+    const num = prompt("कितने डाउनलोड शो करने हैं? (जैसे 500)", a.downloads);
+    if (num === null || isNaN(num)) return;
+    a.downloads = parseInt(num, 10); await saveApps(); renderAdmin();
+  }
+  async function adminDelete(id) {
+    if (!confirm("क्या इस ऐप को डिलीट करना चाहते हैं?")) return;
+    apps = apps.filter(x => x.id !== id); await saveApps(); renderAdmin();
+  }
+
+  window.addEventListener("load", async () => {
+    updateHeaderAuth();
+    await loadApps();
+    renderStatus();
+  });
+</script>
+</body>
+</html>
