@@ -16,13 +16,18 @@
 <div class="container">
   <!-- बिना लॉगिन के केवल यह दिखेगा -->
   <section id="loginBox" class="card">
-    <h3>🔒 लॉगिन ज़रूरी है</h3>
+    <h3>🔒 लॉगिन / नया अकाउंट</h3>
     <p style="font-size:13px; color:var(--muted); margin:8px 0;">
-      ऐप अपलोड करने के लिए पहले अपना अकाउंट लॉगिन करें। बिना लॉगिन के अपलोड फ़ॉर्म नहीं खुलेगा।
+      पहली बार अपना ईमेल और पासवर्ड डालें। दोबारा लॉगिन करने पर <b>ईमेल और पासवर्ड दोनों मैच</b> होना ज़रूरी है।
     </p>
-    <label>आपका नाम या ईमेल</label>
-    <input type="text" id="loginName" placeholder="अपना नाम या ईमेल लिखें" />
-    <button class="btn btn-neon" onclick="doLogin()">लॉगिन करें</button>
+    <label>ईमेल (Email) *</label>
+    <input type="email" id="loginEmail" placeholder="example@gmail.com" />
+
+    <label>पासवर्ड (Password) *</label>
+    <input type="password" id="loginPass" placeholder="अपना पासवर्ड डालें" />
+
+    <button class="btn btn-neon" onclick="doLogin()">लॉगिन / अकाउंट बनाएँ</button>
+    <div id="loginMsg" style="font-size:13px; color:var(--danger); margin-top:8px; text-align:center;"></div>
   </section>
 
   <!-- लॉगिन के बाद ही यह दिखेगा -->
@@ -100,11 +105,37 @@
   }
 
   function doLogin() {
-    const name = document.getElementById("loginName").value.trim();
-    if (!name) return showToast("कृपया नाम या ईमेल डालें");
-    currentUser = name;
-    localStorage.setItem("appstore_user", name);
-    showToast("लॉगिन सफल!");
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const pass = document.getElementById("loginPass").value;
+    const msg = document.getElementById("loginMsg");
+    msg.textContent = "";
+
+    if (!email || !pass) {
+      msg.textContent = "कृपया ईमेल और पासवर्ड दोनों भरें!";
+      return;
+    }
+
+    // सेव किए गए सभी अकाउंट्स निकालें
+    let users = JSON.parse(localStorage.getItem("appstore_users") || "{}");
+
+    if (users[email]) {
+      // अगर ईमेल पहले से है, तो पासवर्ड मैच होना ज़रूरी है
+      if (users[email] !== pass) {
+        msg.textContent = "❌ गलत पासवर्ड! इस ईमेल के लिए सही पासवर्ड डालें।";
+        showToast("गलत पासवर्ड!");
+        return;
+      }
+      showToast("✅ लॉगिन सफल!");
+    } else {
+      // नया ईमेल है तो पासवर्ड के साथ अकाउंट सेव कर लें
+      users[email] = pass;
+      localStorage.setItem("appstore_users", JSON.stringify(users));
+      showToast("✅ नया अकाउंट बन गया और लॉगिन सफल!");
+    }
+
+    currentUser = email;
+    localStorage.setItem("appstore_user", email);
+    document.getElementById("loginPass").value = "";
     checkAuth();
   }
 
@@ -192,7 +223,6 @@
       return showToast("ऐप का नाम और वर्जन ज़रूर भरें");
     }
 
-    // नया ऐप अपलोड करते समय APK और Icon ज़रूरी हैं
     if (!editingAppId && (!apkFile || !iconFile)) {
       return showToast("नए ऐप के लिए APK फ़ाइल और फोटो (Icon) ज़रूर चुनें");
     }
