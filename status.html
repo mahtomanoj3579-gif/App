@@ -54,11 +54,29 @@
 <script>
   function renderStatus() {
     const list = document.getElementById("statusList");
-    if (apps.length === 0) {
-      list.innerHTML = `<div class="card" style="color:var(--muted); text-align:center;">अभी कोई अपलोड रिकॉर्ड नहीं है।</div>`;
+
+    // 1. अगर यूज़र लॉगिन नहीं है, तो कुछ भी न दिखाएँ
+    if (!currentUser) {
+      list.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h3>🔒 लॉगिन ज़रूरी है</h3>
+          <p style="font-size:13px; color:var(--muted); margin:8px 0;">
+            अपने अपलोड किए गए ऐप्स का स्टेटस और कारण देखने के लिए कृपया पहले लॉगिन करें।
+          </p>
+          <a href="upload.html" class="btn btn-cyan">👤 लॉगिन करें</a>
+        </div>
+      `;
       return;
     }
-    list.innerHTML = apps.map(a => {
+
+    // 2. लॉगिन होने पर केवल उसी यूज़र के ऐप्स दिखाएँ
+    const myApps = apps.filter(a => a.owner === currentUser);
+    if (myApps.length === 0) {
+      list.innerHTML = `<div class="card" style="color:var(--muted); text-align:center;">आपने अभी कोई ऐप अपलोड नहीं किया है।</div>`;
+      return;
+    }
+
+    list.innerHTML = myApps.map(a => {
       const bClass = a.status === "approved" ? "b-approved" : (a.status === "rejected" ? "b-rejected" : "b-pending");
       const sLabel = a.status === "approved" ? "Approved (लाइव)" : (a.status === "rejected" ? "Rejected" : "Pending");
       return `
@@ -112,7 +130,7 @@
       <div class="card">
         <div style="display:flex; gap:10px; align-items:center;">
           <img src="${a.icon}" style="width:46px; height:46px; border-radius:10px; object-fit:cover;" />
-          <div><b>${a.title}</b> (v${a.version})<br/><span style="font-size:12px; color:var(--muted);">स्टेटस: ${a.status} | प्राइवेट: ${a.private ? "हाँ" : "नहीं"} | डाउनलोड: ${a.downloads}</span></div>
+          <div><b>${a.title}</b> (v${a.version})<br/><span style="font-size:12px; color:var(--muted);">यूज़र: ${a.owner || "अज्ञात"} | स्टेटस: ${a.status} | प्राइवेट: ${a.private ? "हाँ" : "नहीं"} | डाउनलोड: ${a.downloads}</span></div>
         </div>
         <div class="admin-row-actions">
           <button class="btn btn-neon btn-sm" onclick="adminApprove('${a.id}')">✅ Approve</button>
