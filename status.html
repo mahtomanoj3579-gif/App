@@ -10,7 +10,7 @@
 
 <header>
   <a class="brand" href="index.html">⚡ App Store Pro</a>
-  <button class="profile-btn" id="profileBtn" onclick="location.href='upload.html'">👤 लॉगिन करें</button>
+  <button class="profile-btn" id="profileBtn">👤 लॉगिन करें</button>
 </header>
 
 <div class="container">
@@ -22,7 +22,6 @@
     <div class="admin-trigger" onclick="openAdminLogin()">🔑 एडमिन राजा बाबू</div>
   </section>
 
-  <!-- ADMIN PANEL (Password: 8409821498) -->
   <section id="adminSection" class="hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <h3>🛡️ एडमिन पैनल (राजा बाबू)</h3>
@@ -54,14 +53,14 @@
 <script>
   function renderStatus() {
     const list = document.getElementById("statusList");
+    const user = localStorage.getItem("appstore_user") || "";
 
-    // 1. अगर यूज़र लॉगिन नहीं है, तो कुछ भी न दिखाएँ
-    if (!currentUser) {
+    if (!user) {
       list.innerHTML = `
         <div class="card" style="text-align:center;">
           <h3>🔒 लॉगिन ज़रूरी है</h3>
           <p style="font-size:13px; color:var(--muted); margin:8px 0;">
-            अपने अपलोड किए गए ऐप्स का स्टेटस और कारण देखने के लिए कृपया पहले लॉगिन करें।
+            अपने अपलोड किए गए ऐप्स का स्टेटस और कारण देखने के लिए पहले लॉगिन करें।
           </p>
           <a href="upload.html" class="btn btn-cyan">👤 लॉगिन करें</a>
         </div>
@@ -69,8 +68,7 @@
       return;
     }
 
-    // 2. लॉगिन होने पर केवल उसी यूज़र के ऐप्स दिखाएँ
-    const myApps = apps.filter(a => a.owner === currentUser);
+    const myApps = apps.filter(a => a.owner === user);
     if (myApps.length === 0) {
       list.innerHTML = `<div class="card" style="color:var(--muted); text-align:center;">आपने अभी कोई ऐप अपलोड नहीं किया है।</div>`;
       return;
