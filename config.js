@@ -78,38 +78,57 @@ async function saveApps() {
   }
 }
 
-async function uploadApkToGitHub(file) {
-  if (!GH.token) {
-    throw new Error("GitHub Token सेट नहीं है! पहले एडमिन पैनल में Token डालें।");
-  }
-  const safeName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const path = `apks/${safeName}`;
+// असली अपलोड प्रतिशत (0% - 100%) के साथ GitHub पर APK अपलोड करने का फ़ंक्शन
+function uploadApkToGitHub(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    if (!GH.token) {
+      reject(new Error("GitHub Token सेट नहीं है! पहले एडमिन पैनल में Token डालें।"));
+      return;
+    }
 
-  const base64Data = await new Promise((resolve, reject) => {
+    const safeName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `apks/${safeName}`;
+
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onload = () => {
+      const base64Data = reader.result.split(",")[1];
+      const xhr = new XMLHttpRequest();
+
+      xhr.open("PUT", `https://api.github.com/repos/${GH.user}/${GH.repo}/contents/${path}`);
+      xhr.setRequestHeader("Authorization", `token ${GH.token}`);
+      xhr.setRequestHeader("Content-Type", "application/json");
+
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable && typeof onProgress === "function") {
+          const percent = Math.round((e.loaded / e.total) * 100);
+          onProgress(percent);
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(`https://raw.githubusercontent.com/${GH.user}/${GH.repo}/main/${path}`);
+        } else {
+          try {
+            const err = JSON.parse(xhr.responseText);
+            reject(new Error(err.message || "APK अपलोड फ़ेल हो गया (फ़ाइल 25MB से छोटी रखें)"));
+          } catch {
+            reject(new Error("APK अपलोड फ़ेल हो गया!"));
+          }
+        }
+      };
+
+      xhr.onerror = () => reject(new Error("नेटवर्क एरर! इंटरनेट कनेक्शन जांचें।"));
+
+      xhr.send(JSON.stringify({
+        message: `Upload APK: ${safeName}`,
+        content: base64Data
+      }));
+    };
+
     reader.onerror = () => reject(new Error("फ़ाइल पढ़ने में दिक्कत आई"));
     reader.readAsDataURL(file);
   });
-
-  const res = await fetch(`https://api.github.com/repos/${GH.user}/${GH.repo}/contents/${path}`, {
-    method: "PUT",
-    headers: {
-      "Authorization": `token ${GH.token}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      message: `Upload APK: ${safeName}`,
-      content: base64Data
-    })
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || "APK अपलोड फ़ेल हो गया (फ़ाइल 25MB से छोटी रखें)");
-  }
-
-  return `https://raw.githubusercontent.com/${GH.user}/${GH.repo}/main/${path}`;
 }
 
 function fileToBase64(file) {
