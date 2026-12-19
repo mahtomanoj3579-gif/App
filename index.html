@@ -10,11 +10,10 @@
 
 <header>
   <a class="brand" href="index.html">⚡ App Store Pro</a>
-  <button class="profile-btn" id="profileBtn" onclick="location.href='upload.html'">👤 लॉगिन करें</button>
+  <button class="profile-btn" id="profileBtn">👤 लॉगिन करें</button>
 </header>
 
 <div class="container">
-  <!-- HOME GRID -->
   <section id="homeSection">
     <input type="text" class="search-box" id="searchInput" placeholder="🔍 ऐप खोजें (नाम या वर्जन पूछें)..." oninput="renderHome()" />
     <div id="appGrid" class="app-grid">
@@ -22,7 +21,6 @@
     </div>
   </section>
 
-  <!-- SEPARATE APP DETAIL VIEW (?id=...) -->
   <section id="detailSection" class="hidden">
     <a class="btn btn-outline btn-sm" href="index.html">⬅ वापस होम पर जाएं</a>
     <div class="card" style="margin-top:12px;" id="detailContent"></div>
