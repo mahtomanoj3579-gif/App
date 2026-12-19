@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile - App Store Pro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <a class="brand" href="index.html">⚡ App Store Pro</a>
+  <button class="profile-btn" id="profileBtn" onclick="location.href='profile.html'">👤 प्रोफ़ाइल</button>
+</header>
+
+<div class="container">
+  <!-- अगर लॉगिन नहीं है -->
+  <section id="notLoggedIn" class="card hidden" style="text-align:center;">
+    <h3>🔒 आप लॉगिन नहीं हैं</h3>
+    <p style="font-size:13px; color:var(--muted); margin:8px 0;">
+      प्रोफ़ाइल देखने और सेटिंग बदलने के लिए पहले लॉगिन करें।
+    </p>
+    <a href="upload.html" class="btn btn-neon">👤 लॉगिन / अकाउंट बनाएँ</a>
+  </section>
+
+  <!-- लॉगिन होने के बाद पूरा प्रोफ़ाइल पेज -->
+  <section id="profileContent" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:40px; margin-bottom:6px;">👤</div>
+      <h3 id="showDisplayName">यूज़र</h3>
+      <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="showEmail">email@example.com</div>
+    </div>
+
+    <!-- 1. नाम चेंज -->
+    <div class="card">
+      <h3>✏️ 1. नाम चेंज करें</h3>
+      <label>नया नाम लिखें</label>
+      <input type="text" id="newDisplayName" placeholder="अपना नया नाम डालें" />
+      <button class="btn btn-cyan" onclick="changeName()">💾 नाम सेव करें</button>
+    </div>
+
+    <!-- 2. पासवर्ड चेंज -->
+    <div class="card">
+      <h3>🔑 2. पासवर्ड चेंज करें</h3>
+      <label>पुराना पासवर्ड *</label>
+      <input type="password" id="oldPass" placeholder="मौजूदा पासवर्ड डालें" />
+
+      <label>नया पासवर्ड *</label>
+      <input type="password" id="newPass" placeholder="नया पासवर्ड डालें" />
+
+      <button class="btn btn-neon" onclick="changePassword()">🔒 पासवर्ड अपडेट करें</button>
+    </div>
+
+    <!-- 3. एडमिन की चेतावनी -->
+    <div class="card" style="border-color: var(--warn);">
+      <h3 style="color: var(--warn);">⚠️ 3. एडमिन की चेतावनी / नियम</h3>
+      <ul style="font-size:13px; color:var(--text); line-height:1.6; padding-left:18px; margin-top:8px;">
+        <li>अपलोड किया गया कोई भी ऐप <b>तुरंत होम पेज (Play Store) पर लाइव नहीं होगा</b>।</li>
+        <li>पहले <b>एडमिन राजा बाबू</b> द्वारा ऐप की जाँच (Review) की जाएगी।</li>
+        <li>यदि ऐप सही पाया गया तो ही उसे <b>Approve</b> करके लाइव किया जाएगा।</li>
+        <li>गलत या फ़ेक ऐप को <b>Reject</b> कर दिया जाएगा और उसका कारण <b>रीज़न/स्टेटस</b> पेज पर दिखेगा।</li>
+      </ul>
+    </div>
+
+    <!-- 4. सबसे नीचे लॉगआउट -->
+    <button class="btn btn-danger" onclick="doLogout()" style="margin-top:18px;">🚪 लॉगआउट करें</button>
+  </section>
+</div>
+
+<nav>
+  <a href="index.html">🏠<span>होम</span></a>
+  <a href="upload.html">📤<span>अपलोड</span></a>
+  <a href="status.html">📄<span>रीज़न/स्टेटस</span></a>
+</nav>
+
+<script src="config.js"></script>
+<script>
+  function loadProfilePage() {
+    updateHeaderAuth();
+    if (!currentUser) {
+      document.getElementById("notLoggedIn").classList.remove("hidden");
+      document.getElementById("profileContent").classList.add("hidden");
+      return;
+    }
+
+    document.getElementById("notLoggedIn").classList.add("hidden");
+    document.getElementById("profileContent").classList.remove("hidden");
+
+    const names = JSON.parse(localStorage.getItem("appstore_names") || "{}");
+    const displayName = names[currentUser] || currentUser.split("@")[0];
+
+    document.getElementById("showDisplayName").textContent = displayName;
+    document.getElementById("showEmail").textContent = currentUser;
+    document.getElementById("newDisplayName").value = displayName;
+  }
+
+  function changeName() {
+    const name = document.getElementById("newDisplayName").value.trim();
+    if (!name) return showToast("कृपया नाम लिखें");
+    const names = JSON.parse(localStorage.getItem("appstore_names") || "{}");
+    names[currentUser] = name;
+    localStorage.setItem("appstore_names", JSON.stringify(names));
+    loadProfilePage();
+    showToast("✅ नाम बदल गया!");
+  }
+
+  function changePassword() {
+    const oldP = document.getElementById("oldPass").value;
+    const newP = document.getElementById("newPass").value;
+    if (!oldP || !newP) return showToast("पुराना और नया दोनों पासवर्ड भरें");
+
+    const users = JSON.parse(localStorage.getItem("appstore_users") || "{}");
+    if (users[currentUser] !== oldP) {
+      return showToast("❌ पुराना पासवर्ड गलत है!");
+    }
+
+    users[currentUser] = newP;
+    localStorage.setItem("appstore_users", JSON.stringify(users));
+    document.getElementById("oldPass").value = "";
+    document.getElementById("newPass").value = "";
+    showToast("✅ पासवर्ड सफलतापूर्वक बदल गया!");
+  }
+
+  function doLogout() {
+    currentUser = "";
+    localStorage.removeItem("appstore_user");
+    showToast("लॉगआउट हो गए");
+    location.href = "index.html";
+  }
+
+  window.addEventListener("load", loadProfilePage);
+</script>
+</body>
+</html>
