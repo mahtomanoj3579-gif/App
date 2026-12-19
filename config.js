@@ -23,7 +23,7 @@ function showToast(msg) {
   }
   t.textContent = msg;
   t.style.display = "block";
-  setTimeout(() => t.style.display = "none", 2800);
+  setTimeout(() => t.style.display = "none", 3000);
 }
 
 async function loadApps() {
@@ -76,6 +76,44 @@ async function saveApps() {
     showToast("❌ नेटवर्क एरर!");
     return false;
   }
+}
+
+// डायरेक्ट APK फ़ाइल को GitHub के apks/ फ़ोल्डर में अपलोड करने का फ़ंक्शन
+async function uploadApkToGitHub(file) {
+  if (!GH.token) {
+    throw new Error("GitHub Token सेट नहीं है! पहले एडमिन पैनल में Token डालें।");
+  }
+  const safeName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = `apks/${safeName}`;
+
+  const base64Data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result.split(",")[1];
+      resolve(result);
+    };
+    reader.onerror = () => reject(new Error("फ़ाइल पढ़ने में दिक्कत आई"));
+    reader.readAsDataURL(file);
+  });
+
+  const res = await fetch(`https://api.github.com/repos/${GH.user}/${GH.repo}/contents/${path}`, {
+    method: "PUT",
+    headers: {
+      "Authorization": `token ${GH.token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: `Upload APK: ${safeName}`,
+      content: base64Data
+    })
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || "APK अपलोड फ़ेल हो गया (फ़ाइल 25MB से छोटी रखें)");
+  }
+
+  return `https://raw.githubusercontent.com/${GH.user}/${GH.repo}/main/${path}`;
 }
 
 function fileToBase64(file) {
