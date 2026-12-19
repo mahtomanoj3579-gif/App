@@ -3,99 +3,231 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>You Can Do It</title>
+  <title>You Can Do It — v1.0.0</title>
   <style>
     :root {
-      --bg: #070b14;
-      --card: rgba(17, 25, 40, 0.85);
-      --border: rgba(0, 255, 170, 0.25);
+      --bg: #050811;
+      --card: rgba(14, 21, 36, 0.88);
+      --border: rgba(0, 255, 170, 0.28);
       --accent: #00ffaa;
       --cyan: #00d4ff;
-      --text: #eef6ff;
+      --text: #f0f7ff;
       --muted: #93a4bc;
       --warn: #ffbe0b;
+      --glass: rgba(255, 255, 255, 0.04);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      background: radial-gradient(circle at top right, #0f1d36, var(--bg) 65%);
+      background:
+        radial-gradient(circle at 85% 10%, rgba(0, 212, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 15% 90%, rgba(0, 255, 170, 0.12), transparent 45%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 18px 14px 28px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
     }
 
-    .container { max-width: 500px; margin: 0 auto; }
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
 
-    /* App Card */
+    /* Main Card */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    .app-hero { display: flex; gap: 14px; align-items: center; }
+
+    /* App Hero */
+    .app-hero {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
     .app-icon {
-      width: 76px;
-      height: 76px;
-      border-radius: 18px;
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
       object-fit: cover;
       border: 2px solid var(--cyan);
-      box-shadow: 0 0 18px rgba(0, 212, 255, 0.3);
+      box-shadow: 0 0 22px rgba(0, 212, 255, 0.32);
+      flex-shrink: 0;
     }
-    .app-meta h1 { font-size: 20px; margin-bottom: 4px; color: var(--accent); }
-    .rating { color: var(--warn); font-size: 13px; margin-bottom: 6px; }
+    .app-meta h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, #ffffff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+    .rating {
+      color: var(--warn);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rating span { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
     .badge {
       display: inline-block;
       font-size: 11px;
+      font-weight: 600;
       padding: 3px 10px;
       border-radius: 99px;
-      background: rgba(0, 255, 170, 0.14);
+      background: rgba(0, 255, 170, 0.12);
       color: var(--accent);
-      border: 1px solid rgba(0, 255, 170, 0.35);
+      border: 1px solid rgba(0, 255, 170, 0.32);
+    }
+    .badge-cyan {
+      background: rgba(0, 212, 255, 0.12);
+      color: var(--cyan);
+      border-color: rgba(0, 212, 255, 0.32);
+    }
+
+    /* Info Grid (Version, Rating & Downloads) */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .info-box {
+      background: var(--glass);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .info-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+    .info-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .info-value.highlight {
+      color: var(--accent);
+    }
+
+    /* Description */
+    .desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border-left: 3px solid var(--cyan);
     }
 
     /* Screenshots */
-    .shots-title { font-size: 13px; color: var(--muted); margin: 16px 0 8px; font-weight: 600; }
+    .shots-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 10px;
+    }
+    .shots-title {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .shots-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
     .shots {
       display: flex;
       gap: 10px;
       overflow-x: auto;
       padding-bottom: 8px;
       scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+      scrollbar-color: var(--cyan) transparent;
+    }
+    .shots::-webkit-scrollbar { height: 5px; }
+    .shots::-webkit-scrollbar-thumb {
+      background: rgba(0, 212, 255, 0.45);
+      border-radius: 99px;
     }
     .shots img {
-      width: 190px;
-      height: 340px;
+      width: 185px;
+      height: 330px;
       flex-shrink: 0;
       object-fit: cover;
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       scroll-snap-align: start;
       cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-
-    .desc {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-top: 12px;
+    .shots img:hover, .shots img:active {
+      border-color: var(--accent);
+      transform: scale(0.98);
     }
 
     /* Download Button */
     .btn {
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       border: none;
-      border-radius: 12px;
-      font-weight: 700;
+      border-radius: 14px;
+      font-weight: 800;
       font-size: 15px;
+      letter-spacing: 0.4px;
       cursor: pointer;
       background: linear-gradient(90deg, var(--accent), var(--cyan));
       color: #031016;
-      margin-top: 14px;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 255, 170, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 14px rgba(0, 255, 170, 0.2);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 12px;
+      opacity: 0.8;
+    }
 
     /* Fullscreen Image Viewer */
     #imgModal {
@@ -103,63 +235,110 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(3, 6, 12, 0.94);
+      backdrop-filter: blur(8px);
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
+      flex-direction: column;
+      gap: 12px;
     }
     #imgModal img {
       max-width: 100%;
-      max-height: 90vh;
-      border-radius: 12px;
+      max-height: 82vh;
+      border-radius: 16px;
       border: 1px solid var(--cyan);
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.25);
+    }
+    .close-hint {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 14px;
+      border-radius: 99px;
     }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- सिर्फ एक एप्लीकेशन -->
     <div class="card" id="appCard">
+
+      <!-- App Icon & Title -->
       <div class="app-hero">
         <img class="app-icon" src="app.jpg" alt="App Icon">
         <div class="app-meta">
           <h1>You Can Do It</h1>
-          <div class="rating">★★★★★ 4.9</div>
-          <span class="badge">Android APK</span>
+          <div class="rating">★★★★☆ <span>4.3 Rating</span></div>
+          <div class="badges">
+            <span class="badge">Android APK</span>
+            <span class="badge badge-cyan">Safe & Fast</span>
+          </div>
         </div>
       </div>
 
+      <!-- Version, Rating & Downloads Grid -->
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-label">Version</div>
+          <div class="info-value highlight" id="appVersion">1.0.0</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Rating</div>
+          <div class="info-value">4.3 ★</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Downloads</div>
+          <div class="info-value">281+</div>
+        </div>
+      </div>
+
+      <!-- Description -->
       <p class="desc">
-        वीडियो के हिसाब से तैयार किया गया ऑफिशियल ऐप। नीचे स्क्रीनशॉट्स पर क्लिक करके बड़ा देख सकते हैं।
+        वीडियो के हिसाब से तैयार किया गया ऑफिशियल ऐप। नीचे स्क्रीनशॉट्स पर क्लिक करके बड़ा देख सकते हैं और सीधे लेटेस्ट वर्जन डाउनलोड कर सकते हैं।
       </p>
 
-      <div class="shots-title">Screenshots</div>
+      <!-- Screenshots -->
+      <div class="shots-header">
+        <div class="shots-title">Screenshots</div>
+        <div class="shots-hint">Tap to zoom ↗</div>
+      </div>
       <div class="shots">
         <img src="Pot1.jpg" alt="Screenshot 1" onclick="openModal(this.src)">
         <img src="Pot2.jpg" alt="Screenshot 2" onclick="openModal(this.src)">
         <img src="Pot3.jpg" alt="Screenshot 3" onclick="openModal(this.src)">
       </div>
 
-      <button class="btn" onclick="downloadApk()">Download APK</button>
+      <!-- Download Button -->
+      <button class="btn" onclick="downloadApk()">
+        ⬇ Download APK (v1.0.0)
+      </button>
+
+      <div class="footer-note">Official Release • Version 1.0.0</div>
     </div>
   </div>
 
   <!-- Fullscreen Image Preview -->
-  <div id="imgModal" onclick="this.style.display='none'">
+  <div id="imgModal" onclick="closeModal()">
     <img id="modalImg" src="" alt="Preview">
+    <div class="close-hint">बंद करने के लिए कहीं भी टैप करें</div>
   </div>
 
   <script>
+    const APP_VERSION = "1.0.0";
+    const APK_LINK = "https://www.instagram.com/raja_babu_kumar_099?evlk=MWN6YjBrN3Zuejg1Zg==";
+
     function openModal(src) {
       document.getElementById("modalImg").src = src;
       document.getElementById("imgModal").style.display = "flex";
     }
 
+    function closeModal() {
+      document.getElementById("imgModal").style.display = "none";
+    }
+
     function downloadApk() {
-      // यहाँ अपने APK का डायरेक्ट डाउनलोड लिंक डालें
-      const apkLink = "https://example.com/your-app.apk";
-      window.open(apkLink, "_blank");
+      window.open(APK_LINK, "_blank");
     }
   </script>
 </body>
