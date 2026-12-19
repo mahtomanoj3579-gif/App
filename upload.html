@@ -10,7 +10,7 @@
 
 <header>
   <a class="brand" href="index.html">⚡ App Store Pro</a>
-  <button class="profile-btn" id="profileBtn" onclick="location.href='profile.html'">👤 लॉगिन करें</button>
+  <button class="profile-btn" id="profileBtn">👤 लॉगिन करें</button>
 </header>
 
 <div class="container">
@@ -58,8 +58,9 @@
 
       <label id="apkLabel">सीधे APK फ़ाइल चुनें (.apk) *</label>
       <input type="file" id="upApkFile" accept=".apk,application/vnd.android.package-archive" />
+      <div style="font-size:11px; color:var(--muted); margin-top:4px;">ध्यान दें: GitHub API से एक बार में ~25MB तक की APK आसानी से अपलोड होती है।</div>
 
-      <label>वीडियो लिंक (YouTube / अन्य)</label>
+      <label>वीडियो लिंक (YouTube / अन्य - ज़रूरी नहीं)</label>
       <input type="url" id="upVideo" placeholder="https://youtu.be/..." />
 
       <label>ऐप का विवरण (Description)</label>
@@ -140,11 +141,7 @@
       }
 
       let users = {};
-      try {
-        users = JSON.parse(localStorage.getItem("appstore_users") || "{}");
-      } catch (e) {
-        users = {};
-      }
+      try { users = JSON.parse(localStorage.getItem("appstore_users") || "{}"); } catch (e) { users = {}; }
 
       if (authMode === "login") {
         if (!users[username]) {
@@ -160,7 +157,7 @@
         localStorage.setItem("appstore_users", JSON.stringify(users));
       }
 
-      window.currentUser = username;
+      currentUser = username;
       localStorage.setItem("appstore_user", username);
       document.getElementById("loginPass").value = "";
       setMsg("✅ लॉगिन सफल!", "#00ff99");
@@ -172,8 +169,8 @@
 
   function checkAuth() {
     const user = localStorage.getItem("appstore_user") || "";
-    window.currentUser = user;
-    if (typeof updateHeaderAuth === "function") updateHeaderAuth();
+    currentUser = user;
+    updateHeaderAuth();
 
     if (user) {
       document.getElementById("loginBox").classList.add("hidden");
@@ -188,7 +185,7 @@
   }
 
   function doLogout() {
-    window.currentUser = "";
+    currentUser = "";
     localStorage.removeItem("appstore_user");
     checkAuth();
   }
@@ -204,16 +201,22 @@
   }
 
   function startEditApp(id) {
-    const app = (window.apps || []).find(a => a.id === id);
+    const app = apps.find(a => a.id === id);
     if (!app) return;
     editingAppId = id;
     document.getElementById("formHeading").textContent = "✏️ ऐप अपडेट करें: " + app.title;
     document.getElementById("cancelEditBtn").classList.remove("hidden");
     document.getElementById("submitBtn").textContent = "💾 पूरा अपडेट सेव करें";
+    document.getElementById("apkLabel").textContent = "नई APK फ़ाइल चुनें (बदलना हो तभी चुनें)";
+    document.getElementById("iconLabel").textContent = "नया ऐप फोटो (Icon) चुनें (बदलना हो तभी चुनें)";
+    document.getElementById("shotLabel").textContent = "नए स्क्रीनशॉट चुनें (बदलना हो तभी चुनें, अधिकतम 3)";
     document.getElementById("upTitle").value = app.title || "";
     document.getElementById("upVersion").value = app.version || "";
     document.getElementById("upVideo").value = app.video || "";
     document.getElementById("upDesc").value = app.desc || "";
+    document.getElementById("upApkFile").value = "";
+    document.getElementById("upIcon").value = "";
+    document.getElementById("upShots").value = "";
     document.getElementById("iconPrev").innerHTML = app.icon ? `<img src="${app.icon}" />` : "";
     document.getElementById("shotPrev").innerHTML = (app.screenshots || []).map(s => `<img src="${s}" />`).join("");
     document.getElementById("formCard").scrollIntoView({ behavior: "smooth" });
@@ -224,6 +227,9 @@
     document.getElementById("formHeading").textContent = "📤 नया ऐप अपलोड करें";
     document.getElementById("cancelEditBtn").classList.add("hidden");
     document.getElementById("submitBtn").textContent = "🚀 APK अपलोड करें";
+    document.getElementById("apkLabel").textContent = "सीधे APK फ़ाइल चुनें (.apk) *";
+    document.getElementById("iconLabel").textContent = "गैलरी से ऐप फोटो (Icon) चुनें *";
+    document.getElementById("shotLabel").textContent = "गैलरी से स्क्रीनशॉट चुनें (अधिकतम 3)";
     document.getElementById("upTitle").value = "";
     document.getElementById("upVersion").value = "";
     document.getElementById("upVideo").value = "";
@@ -234,7 +240,7 @@
 
   async function submitApp() {
     const user = localStorage.getItem("appstore_user") || "";
-    if (!user) return alert("पहले लॉगिन करें");
+    if (!user) return showToast("पहले लॉगिन करें");
     const title = document.getElementById("upTitle").value.trim();
     const version = document.getElementById("upVersion").value.trim();
     const apkFile = document.getElementById("upApkFile").files[0];
@@ -290,7 +296,7 @@
   function renderMyApps() {
     const box = document.getElementById("myAppsList");
     const user = localStorage.getItem("appstore_user") || "";
-    const mine = (window.apps || []).filter(a => a.owner === user);
+    const mine = apps.filter(a => a.owner === user);
     if (mine.length === 0) {
       box.innerHTML = `<div style="font-size:13px; color:var(--muted);">आपने अभी कोई ऐप अपलोड नहीं किया है।</div>`;
       return;
@@ -308,7 +314,7 @@
 
   window.addEventListener("load", async () => {
     checkAuth();
-    if (typeof loadApps === "function") await loadApps();
+    await loadApps();
     renderMyApps();
   });
 </script>
