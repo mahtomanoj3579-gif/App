@@ -2,344 +2,577 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>You Can Do It — v1.0.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Store Pro - Cloud GitHub Edition</title>
   <style>
     :root {
-      --bg: #050811;
-      --card: rgba(14, 21, 36, 0.88);
-      --border: rgba(0, 255, 170, 0.28);
-      --accent: #00ffaa;
-      --cyan: #00d4ff;
-      --text: #f0f7ff;
-      --muted: #93a4bc;
-      --warn: #ffbe0b;
-      --glass: rgba(255, 255, 255, 0.04);
+      --bg: #07090f; --card: #111625; --border: #1e293b;
+      --neon: #00ff99; --cyan: #00e5ff; --danger: #ff4757;
+      --warn: #ffa502; --text: #f1f5f9; --muted: #94a3b8;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; min-height: 100vh; }
+    header {
+      position: sticky; top: 0; z-index: 50; background: rgba(7, 9, 15, 0.92);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
     }
-
-    body {
-      background:
-        radial-gradient(circle at 85% 10%, rgba(0, 212, 255, 0.16), transparent 45%),
-        radial-gradient(circle at 15% 90%, rgba(0, 255, 170, 0.12), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 18px 14px 28px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
+    .brand { font-size: 18px; font-weight: 800; color: var(--neon); cursor: pointer; }
+    .profile-btn {
+      background: var(--card); border: 1px solid var(--cyan); color: var(--cyan);
+      padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-
-    .container {
-      width: 100%;
-      max-width: 480px;
+    .container { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .search-box {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card); color: #fff;
+      margin-bottom: 14px; font-size: 14px; outline: none;
     }
-
-    /* Main Card */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow:
-        0 18px 40px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    .search-box:focus { border-color: var(--neon); }
+    .app-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 520px) { .app-grid { grid-template-columns: repeat(3, 1fr); } }
+    .app-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; cursor: pointer; display: flex; flex-direction: column;
     }
-
-    /* App Hero */
-    .app-hero {
-      display: flex;
-      gap: 14px;
-      align-items: center;
+    .app-icon { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: #1e293b; margin-bottom: 10px; }
+    .app-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .app-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    .b-approved { background: rgba(0,255,153,0.15); color: var(--neon); }
+    .b-pending { background: rgba(255,165,2,0.15); color: var(--warn); }
+    .b-rejected { background: rgba(255,71,87,0.15); color: var(--danger); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0a0e1a; color: #fff; font-size: 14px;
     }
-    .app-icon {
-      width: 82px;
-      height: 82px;
-      border-radius: 20px;
-      object-fit: cover;
-      border: 2px solid var(--cyan);
-      box-shadow: 0 0 22px rgba(0, 212, 255, 0.32);
-      flex-shrink: 0;
-    }
-    .app-meta h1 {
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 4px;
-      background: linear-gradient(90deg, #ffffff, var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.2;
-    }
-    .rating {
-      color: var(--warn);
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 7px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .rating span { color: var(--muted); font-size: 12px; font-weight: 500; }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 99px;
-      background: rgba(0, 255, 170, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(0, 255, 170, 0.32);
-    }
-    .badge-cyan {
-      background: rgba(0, 212, 255, 0.12);
-      color: var(--cyan);
-      border-color: rgba(0, 212, 255, 0.32);
-    }
-
-    /* Info Grid (Version, Rating & Downloads) */
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 16px;
-    }
-    .info-box {
-      background: var(--glass);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-    .info-label {
-      font-size: 10px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 4px;
-    }
-    .info-value {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .info-value.highlight {
-      color: var(--accent);
-    }
-
-    /* Description */
-    .desc {
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.55;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.025);
-      border-left: 3px solid var(--cyan);
-    }
-
-    /* Screenshots */
-    .shots-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 18px 0 10px;
-    }
-    .shots-title {
-      font-size: 13px;
-      color: var(--text);
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-    .shots-hint {
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .shots {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: thin;
-      scrollbar-color: var(--cyan) transparent;
-    }
-    .shots::-webkit-scrollbar { height: 5px; }
-    .shots::-webkit-scrollbar-thumb {
-      background: rgba(0, 212, 255, 0.45);
-      border-radius: 99px;
-    }
-    .shots img {
-      width: 185px;
-      height: 330px;
-      flex-shrink: 0;
-      object-fit: cover;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      scroll-snap-align: start;
-      cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .shots img:hover, .shots img:active {
-      border-color: var(--accent);
-      transform: scale(0.98);
-    }
-
-    /* Download Button */
     .btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      background: linear-gradient(90deg, var(--accent), var(--cyan));
-      color: #031016;
-      margin-top: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 8px 24px rgba(0, 255, 170, 0.28);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 12px;
     }
-    .btn:active {
-      transform: scale(0.97);
-      box-shadow: 0 4px 14px rgba(0, 255, 170, 0.2);
+    .btn-neon { background: var(--neon); color: #000; }
+    .btn-cyan { background: var(--cyan); color: #000; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warn { background: var(--warn); color: #000; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 8px 10px; font-size: 12px; margin-top: 6px; width: auto; }
+    .detail-header { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+    .detail-icon { width: 80px; height: 80px; border-radius: 18px; object-fit: cover; }
+    .screenshots { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin: 12px 0; }
+    .screenshots img { height: 220px; border-radius: 12px; border: 1px solid var(--border); }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 68px;
+      background: rgba(11, 15, 28, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); display: flex; z-index: 60;
     }
-
-    .footer-note {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 12px;
-      opacity: 0.8;
+    nav button {
+      flex: 1; background: none; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 600; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px; cursor: pointer;
     }
-
-    /* Fullscreen Image Viewer */
-    #imgModal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(3, 6, 12, 0.94);
-      backdrop-filter: blur(8px);
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      flex-direction: column;
-      gap: 12px;
+    nav button.active { color: var(--neon); }
+    .hidden { display: none !important; }
+    .admin-trigger { text-align: center; margin-top: 28px; font-size: 12px; color: var(--muted); cursor: pointer; text-decoration: underline; opacity: 0.75; }
+    .toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: var(--neon); color: #000; padding: 10px 18px; border-radius: 30px;
+      font-weight: 700; font-size: 13px; z-index: 100; display: none;
     }
-    #imgModal img {
-      max-width: 100%;
-      max-height: 82vh;
-      border-radius: 16px;
-      border: 1px solid var(--cyan);
-      box-shadow: 0 0 30px rgba(0, 212, 255, 0.25);
-    }
-    .close-hint {
-      font-size: 12px;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.08);
-      padding: 6px 14px;
-      border-radius: 99px;
-    }
+    .admin-row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .preview-row { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+    .preview-row img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <div class="card" id="appCard">
+<header>
+  <div class="brand" onclick="goHome()">⚡ App Store Pro</div>
+  <button class="profile-btn" id="profileHeaderBtn" onclick="openProfile()">👤 लॉगिन करें</button>
+</header>
 
-      <!-- App Icon & Title -->
-      <div class="app-hero">
-        <img class="app-icon" src="app.jpg" alt="App Icon">
-        <div class="app-meta">
-          <h1>You Can Do It</h1>
-          <div class="rating">★★★★☆ <span>4.3 Rating</span></div>
-          <div class="badges">
-            <span class="badge">Android APK</span>
-            <span class="badge badge-cyan">Safe & Fast</span>
-          </div>
-        </div>
-      </div>
+<div id="toast" class="toast"></div>
 
-      <!-- Version, Rating & Downloads Grid -->
-      <div class="info-grid">
-        <div class="info-box">
-          <div class="info-label">Version</div>
-          <div class="info-value highlight" id="appVersion">1.0.0</div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">Rating</div>
-          <div class="info-value">4.3 ★</div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">Downloads</div>
-          <div class="info-value">281+</div>
-        </div>
-      </div>
+<div class="container">
 
-      <!-- Description -->
-      <p class="desc">
-        वीडियो के हिसाब से तैयार किया गया ऑफिशियल ऐप। नीचे स्क्रीनशॉट्स पर क्लिक करके बड़ा देख सकते हैं और सीधे लेटेस्ट वर्जन डाउनलोड कर सकते हैं।
-      </p>
-
-      <!-- Screenshots -->
-      <div class="shots-header">
-        <div class="shots-title">Screenshots</div>
-        <div class="shots-hint">Tap to zoom ↗</div>
-      </div>
-      <div class="shots">
-        <img src="Pot1.jpg" alt="Screenshot 1" onclick="openModal(this.src)">
-        <img src="Pot2.jpg" alt="Screenshot 2" onclick="openModal(this.src)">
-        <img src="Pot3.jpg" alt="Screenshot 3" onclick="openModal(this.src)">
-      </div>
-
-      <!-- Download Button -->
-      <button class="btn" onclick="downloadApk()">
-        ⬇ Download APK (v1.0.0)
-      </button>
-
-      <div class="footer-note">Official Release • Version 1.0.0</div>
+  <!-- TAB 1: HOME -->
+  <section id="tab-home">
+    <input type="text" class="search-box" id="searchInput" placeholder="🔍 ऐप खोजें (नाम या वर्जन पूछें)..." oninput="renderHome()" />
+    <div id="appGrid" class="app-grid">
+      <div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">GitHub से डेटा लोड हो रहा है...</div>
     </div>
-  </div>
+  </section>
 
-  <!-- Fullscreen Image Preview -->
-  <div id="imgModal" onclick="closeModal()">
-    <img id="modalImg" src="" alt="Preview">
-    <div class="close-hint">बंद करने के लिए कहीं भी टैप करें</div>
-  </div>
+  <!-- APP DETAIL PAGE (Shareable #app=ID) -->
+  <section id="tab-detail" class="hidden">
+    <button class="btn btn-outline btn-sm" onclick="goHome()">⬅ वापस होम पर जाएं</button>
+    <div class="card" style="margin-top:12px;" id="detailContent"></div>
+  </section>
 
-  <script>
-    const APP_VERSION = "1.0.0";
-    const APK_LINK = "https://www.instagram.com/raja_babu_kumar_099?evlk=MWN6YjBrN3Zuejg1Zg==";
+  <!-- TAB 2: UPLOAD (Login Required) -->
+  <section id="tab-upload" class="hidden">
+    <div class="card" id="uploadLocked">
+      <h3>🔒 लॉगिन ज़रूरी है</h3>
+      <p style="font-size:13px; color:var(--muted); margin:8px 0;">
+        ऐप अपलोड करने के लिए ऊपर कोने में दिए गए <b>प्रोफ़ाइल / लॉगिन</b> बटन से लॉगिन करें।
+      </p>
+      <button class="btn btn-cyan" onclick="openProfile()">👤 अभी लॉगिन करें</button>
+    </div>
 
-    function openModal(src) {
-      document.getElementById("modalImg").src = src;
-      document.getElementById("imgModal").style.display = "flex";
+    <div class="card hidden" id="uploadFormBox">
+      <h3>📤 नया ऐप अपलोड करें (GitHub पर सेव होगा)</h3>
+      <label>ऐप का नाम / टाइटल *</label>
+      <input type="text" id="upTitle" placeholder="जैसे: Neha AI" />
+
+      <label>ऐप वर्जन (APK Version) *</label>
+      <input type="text" id="upVersion" placeholder="जैसे: 1.0.0" />
+
+      <label>APK डाउनलोड लिंक *</label>
+      <input type="url" id="upApkLink" placeholder="https://..." />
+
+      <label>वीडियो लिंक (YouTube / अन्य)</label>
+      <input type="url" id="upVideo" placeholder="https://youtu.be/..." />
+
+      <label>ऐप का विवरण (Description)</label>
+      <textarea id="upDesc" rows="3" placeholder="ऐप के बारे में लिखें..."></textarea>
+
+      <label>गैलरी से ऐप फोटो (Icon) चुनें * (छोटी साइज़ रखें)</label>
+      <input type="file" id="upIcon" accept="image/*" onchange="previewImages(this, 'iconPrev', 1)" />
+      <div id="iconPrev" class="preview-row"></div>
+
+      <label>गैलरी से स्क्रीनशॉट चुनें (अधिकतम 3)</label>
+      <input type="file" id="upShots" accept="image/*" multiple onchange="previewImages(this, 'shotPrev', 3)" />
+      <div id="shotPrev" class="preview-row"></div>
+
+      <button class="btn btn-neon" onclick="submitApp()">🚀 GitHub पर ऐप अपलोड करें</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: STATUS + ADMIN TRIGGER -->
+  <section id="tab-status" class="hidden">
+    <h3 style="margin-bottom:10px;">📋 ऐप स्टेटस और कारण (Reasons)</h3>
+    <div id="statusList"></div>
+    <div class="admin-trigger" onclick="openAdminLogin()">🔑 एडमिन राजा बाबू</div>
+  </section>
+
+  <!-- PROFILE / LOGIN -->
+  <section id="tab-profile" class="hidden">
+    <div class="card" id="loginCard">
+      <h3>👤 अकाउंट लॉगिन</h3>
+      <label>आपका नाम / ईमेल</label>
+      <input type="text" id="loginName" placeholder="अपना नाम या ईमेल डालें" />
+      <button class="btn btn-neon" onclick="doLogin()">लॉगिन करें</button>
+    </div>
+
+    <div class="card hidden" id="loggedInCard">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="profileUserName">यूज़र</h3>
+        <button class="btn btn-danger btn-sm" onclick="doLogout()">लॉगआउट</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">यहाँ से आप अपने ऐप्स का नया वर्जन अपडेट कर सकते हैं:</p>
+      <div id="myAppsList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN PANEL -->
+  <section id="tab-admin" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3>🛡️ एडमिन पैनल (राजा बाबू)</h3>
+      <button class="btn btn-outline btn-sm" onclick="switchTab('status')">बंद करें</button>
+    </div>
+
+    <div class="card">
+      <b style="color:var(--cyan);">⚙️ GitHub Database सेटअप</b>
+      <label>GitHub Username</label>
+      <input type="text" id="ghUser" placeholder="जैसे: rajababu99" />
+      <label>Repository Name</label>
+      <input type="text" id="ghRepo" placeholder="जैसे: my-app-store" />
+      <label>GitHub Personal Access Token (repo permission वाला)</label>
+      <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" />
+      <button class="btn btn-cyan btn-sm" onclick="saveGitHubConfig()">💾 GitHub सेटिंग सेव करें</button>
+    </div>
+
+    <div id="adminAppList"></div>
+  </section>
+
+</div>
+
+<nav>
+  <button id="nav-home" class="active" onclick="goHome()">🏠<span>होम</span></button>
+  <button id="nav-upload" onclick="switchTab('upload')">📤<span>अपलोड</span></button>
+  <button id="nav-status" onclick="switchTab('status')">📄<span>रीज़न/स्टेटस</span></button>
+</nav>
+<script>
+  const ADMIN_PASS = "8409821498";
+  let GH = {
+    user: localStorage.getItem("gh_user") || "",
+    repo: localStorage.getItem("gh_repo") || "",
+    token: localStorage.getItem("gh_token") || "",
+    file: "apps.json"
+  };
+
+  let currentUser = localStorage.getItem("appstore_user") || "";
+  let apps = [];
+  let fileSha = null;
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 2800);
+  }
+
+  function saveGitHubConfig() {
+    GH.user = document.getElementById("ghUser").value.trim();
+    GH.repo = document.getElementById("ghRepo").value.trim();
+    GH.token = document.getElementById("ghToken").value.trim();
+    localStorage.setItem("gh_user", GH.user);
+    localStorage.setItem("gh_repo", GH.repo);
+    localStorage.setItem("gh_token", GH.token);
+    showToast("GitHub सेटिंग सेव हो गई!");
+    loadFromGitHub();
+  }
+
+  async function loadFromGitHub() {
+    if (!GH.user || !GH.repo) {
+      apps = JSON.parse(localStorage.getItem("appstore_apps") || "[]");
+      renderHome();
+      return;
+    }
+    try {
+      const headers = {};
+      if (GH.token) headers["Authorization"] = `token ${GH.token}`;
+      const res = await fetch(`https://api.github.com/repos/${GH.user}/${GH.repo}/contents/${GH.file}?t=${Date.now()}`, { headers });
+      if (res.ok) {
+        const data = await res.json();
+        fileSha = data.sha;
+        const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
+        apps = JSON.parse(decoded);
+      } else {
+        apps = [];
+      }
+    } catch (e) {
+      apps = JSON.parse(localStorage.getItem("appstore_apps") || "[]");
+    }
+    renderHome();
+  }
+
+  async function saveToGitHub() {
+    localStorage.setItem("appstore_apps", JSON.stringify(apps));
+    if (!GH.user || !GH.repo || !GH.token) {
+      showToast("⚠️ GitHub Token सेट नहीं है, केवल इसी फ़ोन में सेव हुआ");
+      return;
+    }
+    try {
+      const content = btoa(unescape(encodeURIComponent(JSON.stringify(apps, null, 2))));
+      const body = {
+        message: "Update apps.json via App Store Pro",
+        content: content
+      };
+      if (fileSha) body.sha = fileSha;
+
+      const res = await fetch(`https://api.github.com/repos/${GH.user}/${GH.repo}/contents/${GH.file}`, {
+        method: "PUT",
+        headers: {
+          "Authorization": `token ${GH.token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        fileSha = data.content.sha;
+        showToast("✅ डेटा GitHub पर सेव हो गया!");
+      } else {
+        showToast("❌ GitHub सेव एरर: Token या Repo जांचें");
+      }
+    } catch (e) {
+      showToast("❌ नेटवर्क एरर!");
+    }
+  }
+
+  function updateAuthUI() {
+    const btn = document.getElementById("profileHeaderBtn");
+    const locked = document.getElementById("uploadLocked");
+    const form = document.getElementById("uploadFormBox");
+    const loginCard = document.getElementById("loginCard");
+    const loggedInCard = document.getElementById("loggedInCard");
+
+    if (currentUser) {
+      btn.textContent = "👤 " + currentUser;
+      locked.classList.add("hidden");
+      form.classList.remove("hidden");
+      loginCard.classList.add("hidden");
+      loggedInCard.classList.remove("hidden");
+      document.getElementById("profileUserName").textContent = "👤 " + currentUser;
+      renderMyApps();
+    } else {
+      btn.textContent = "👤 लॉगिन करें";
+      locked.classList.remove("hidden");
+      form.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+      loggedInCard.classList.add("hidden");
+    }
+  }
+
+  function doLogin() {
+    const name = document.getElementById("loginName").value.trim();
+    if (!name) return showToast("कृपया नाम या ईमेल डालें");
+    currentUser = name;
+    localStorage.setItem("appstore_user", name);
+    updateAuthUI();
+    showToast("लॉगिन सफल!");
+    switchTab("upload");
+  }
+
+  function doLogout() {
+    currentUser = "";
+    localStorage.removeItem("appstore_user");
+    updateAuthUI();
+    goHome();
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
+    document.getElementById("tab-" + name).classList.remove("hidden");
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    const navBtn = document.getElementById("nav-" + name);
+    if (navBtn) navBtn.classList.add("active");
+    if (name === "home") renderHome();
+    if (name === "status") renderStatus();
+    if (name === "admin") {
+      document.getElementById("ghUser").value = GH.user;
+      document.getElementById("ghRepo").value = GH.repo;
+      document.getElementById("ghToken").value = GH.token;
+      renderAdmin();
+    }
+    if (name === "profile") updateAuthUI();
+  }
+
+  function goHome() { location.hash = ""; switchTab("home"); }
+  function openProfile() { location.hash = ""; switchTab("profile"); }
+
+  function fileToBase64(file) {
+    return new Promise((res) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function previewImages(input, targetId, max) {
+    const box = document.getElementById(targetId);
+    box.innerHTML = "";
+    for (const f of Array.from(input.files).slice(0, max)) {
+      const img = document.createElement("img");
+      img.src = await fileToBase64(f);
+      box.appendChild(img);
+    }
+  }
+
+  async function submitApp() {
+    if (!currentUser) return showToast("पहले लॉगिन करें");
+    const title = document.getElementById("upTitle").value.trim();
+    const version = document.getElementById("upVersion").value.trim();
+    const apkLink = document.getElementById("upApkLink").value.trim();
+    const video = document.getElementById("upVideo").value.trim();
+    const desc = document.getElementById("upDesc").value.trim();
+    const iconFile = document.getElementById("upIcon").files[0];
+    const shotFiles = Array.from(document.getElementById("upShots").files).slice(0, 3);
+
+    if (!title || !version || !apkLink || !iconFile) {
+      return showToast("टाइटल, वर्जन, APK लिंक और फोटो ज़रूर भरें");
     }
 
-    function closeModal() {
-      document.getElementById("imgModal").style.display = "none";
+    const icon = await fileToBase64(iconFile);
+    const screenshots = [];
+    for (const f of shotFiles) screenshots.push(await fileToBase64(f));
+
+    apps.unshift({
+      id: "app_" + Date.now(),
+      owner: currentUser,
+      title, version, apkLink, video, desc, icon, screenshots,
+      status: "pending", private: false,
+      reason: "जाँच के लिए पेंडिंग है",
+      downloads: 0,
+      createdAt: new Date().toLocaleString("hi-IN")
+    });
+
+    await saveToGitHub();
+    document.getElementById("upTitle").value = "";
+    document.getElementById("upVersion").value = "";
+    document.getElementById("upApkLink").value = "";
+    document.getElementById("upVideo").value = "";
+    document.getElementById("upDesc").value = "";
+    switchTab("status");
+  }
+
+  function renderHome() {
+    const q = document.getElementById("searchInput").value.toLowerCase().trim();
+    const grid = document.getElementById("appGrid");
+    const visible = apps.filter(a => a.status === "approved" && !a.private &&
+      (a.title.toLowerCase().includes(q) || a.version.toLowerCase().includes(q)));
+
+    if (visible.length === 0) {
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">अभी कोई ऐप प्रकाशित नहीं है।</div>`;
+      return;
     }
 
-    function downloadApk() {
-      window.open(APK_LINK, "_blank");
+    grid.innerHTML = visible.map(a => `
+      <div class="app-card" onclick="openAppPage('${a.id}')">
+        <img class="app-icon" src="${a.icon}" alt="${a.title}" />
+        <div class="app-title">${a.title}</div>
+        <div class="app-meta"><span>v${a.version}</span><span>⬇️ ${a.downloads}</span></div>
+      </div>
+    `).join("");
+  }
+
+  function openAppPage(id) {
+    location.hash = "app=" + id;
+    const app = apps.find(a => a.id === id);
+    if (!app) return goHome();
+    const shotsHtml = (app.screenshots || []).map(s => `<img src="${s}" />`).join("");
+    const videoHtml = app.video ? `<a href="${app.video}" target="_blank" class="btn btn-outline btn-sm">🎬 वीडियो देखें</a>` : "";
+    const shareUrl = window.location.origin + window.location.pathname + "#app=" + app.id;
+
+    document.getElementById("detailContent").innerHTML = `
+      <div class="detail-header">
+        <img class="detail-icon" src="${app.icon}" />
+        <div>
+          <h2>${app.title}</h2>
+          <div style="color:var(--neon); font-size:13px; margin:4px 0;">वर्जन: v${app.version}</div>
+          <div style="color:var(--muted); font-size:12px;">डाउनलोड्स: ${app.downloads}</div>
+        </div>
+      </div>
+      <p style="font-size:14px; line-height:1.5; margin-bottom:10px;">${app.desc || "कोई विवरण नहीं"}</p>
+      <div class="screenshots">${shotsHtml}</div>
+      <button class="btn btn-neon" onclick="downloadApp('${app.id}')">⬇️ डाउनलोड करें (v${app.version})</button>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-cyan btn-sm" style="flex:1;" onclick="navigator.clipboard.writeText('${shareUrl}').then(()=>showToast('लिंक कॉपी हो गया!'))">🔗 लिंक शेयर करें</button>
+        ${videoHtml}
+      </div>
+    `;
+    switchTab("detail");
+  }
+
+  async function downloadApp(id) {
+    const app = apps.find(a => a.id === id);
+    if (!app) return;
+    app.downloads = Number(app.downloads || 0) + 1;
+    await saveToGitHub();
+    window.open(app.apkLink, "_blank");
+    openAppPage(id);
+  }
+
+  function renderStatus() {
+    const list = document.getElementById("statusList");
+    if (apps.length === 0) {
+      list.innerHTML = `<div class="card" style="color:var(--muted); text-align:center;">अभी कोई अपलोड रिकॉर्ड नहीं है।</div>`;
+      return;
     }
-  </script>
+    list.innerHTML = apps.map(a => {
+      const bClass = a.status === "approved" ? "b-approved" : (a.status === "rejected" ? "b-rejected" : "b-pending");
+      const sLabel = a.status === "approved" ? "Approved (लाइव)" : (a.status === "rejected" ? "Rejected" : "Pending");
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>${a.title} (v${a.version})</b><span class="badge ${bClass}">${sLabel}</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px;"><b>कारण:</b> ${a.reason || "कोई कारण नहीं"}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderMyApps() {
+    const box = document.getElementById("myAppsList");
+    const mine = apps.filter(a => a.owner === currentUser);
+    if (mine.length === 0) {
+      box.innerHTML = `<div style="font-size:13px; color:var(--muted);">आपने अभी कोई ऐप अपलोड नहीं किया है।</div>`;
+      return;
+    }
+    box.innerHTML = mine.map(a => `
+      <div class="card" style="padding:12px;">
+        <b>${a.title}</b> (मौजूदा वर्जन: v${a.version})
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="ver_${a.id}" placeholder="नया वर्जन जैसे 2.0.0" style="padding:6px; font-size:12px;" />
+          <button class="btn btn-neon btn-sm" style="margin-top:0;" onclick="updateMyVersion('${a.id}')">अपडेट</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function updateMyVersion(id) {
+    const newVer = document.getElementById("ver_" + id).value.trim();
+    if (!newVer) return showToast("नया वर्जन लिखें");
+    const app = apps.find(a => a.id === id);
+    if (app) { app.version = newVer; await saveToGitHub(); renderMyApps(); }
+  }
+
+  function openAdminLogin() {
+    const p = prompt("एडमिन पासवर्ड डालें:");
+    if (p === ADMIN_PASS) switchTab("admin");
+    else if (p !== null) showToast("गलत पासवर्ड!");
+  }
+
+  function renderAdmin() {
+    const box = document.getElementById("adminAppList");
+    if (apps.length === 0) {
+      box.innerHTML = `<div class="card" style="color:var(--muted);">कोई ऐप अपलोड नहीं है।</div>`;
+      return;
+    }
+    box.innerHTML = apps.map(a => `
+      <div class="card">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <img src="${a.icon}" style="width:46px; height:46px; border-radius:10px; object-fit:cover;" />
+          <div><b>${a.title}</b> (v${a.version})<br/><span style="font-size:12px; color:var(--muted);">स्टेटस: ${a.status} | प्राइवेट: ${a.private ? "हाँ" : "नहीं"} | डाउनलोड: ${a.downloads}</span></div>
+        </div>
+        <div class="admin-row-actions">
+          <button class="btn btn-neon btn-sm" onclick="adminApprove('${a.id}')">✅ Approve</button>
+          <button class="btn btn-danger btn-sm" onclick="adminReject('${a.id}')">❌ Reject + कारण</button>
+          <button class="btn btn-cyan btn-sm" onclick="window.open('${a.apkLink}', '_blank')">⬇️ डाउनलोड जाँच</button>
+          <button class="btn btn-warn btn-sm" onclick="adminTogglePrivacy('${a.id}')">🔒 ${a.private ? "Public" : "Private"}</button>
+          <button class="btn btn-outline btn-sm" onclick="adminFakeDl('${a.id}')">📈 Fake डाउनलोड</button>
+          <button class="btn btn-danger btn-sm" onclick="adminDelete('${a.id}')">🗑️ Delete</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function adminApprove(id) {
+    const a = apps.find(x => x.id === id);
+    if (a) { a.status = "approved"; a.reason = "ऐप सही है और लाइव है।"; await saveToGitHub(); renderAdmin(); }
+  }
+  async function adminReject(id) {
+    const a = apps.find(x => x.id === id);
+    if (!a) return;
+    const r = prompt("मना करने का कारण लिखें:", a.reason || "");
+    if (r === null) return;
+    a.status = "rejected"; a.reason = r; await saveToGitHub(); renderAdmin();
+  }
+  async function adminTogglePrivacy(id) {
+    const a = apps.find(x => x.id === id);
+    if (a) { a.private = !a.private; await saveToGitHub(); renderAdmin(); }
+  }
+  async function adminFakeDl(id) {
+    const a = apps.find(x => x.id === id);
+    if (!a) return;
+    const num = prompt("कितने डाउनलोड शो करने हैं? (जैसे 500)", a.downloads);
+    if (num === null || isNaN(num)) return;
+    a.downloads = parseInt(num, 10); await saveToGitHub(); renderAdmin();
+  }
+  async function adminDelete(id) {
+    if (!confirm("क्या इस ऐप को डिलीट करना चाहते हैं?")) return;
+    apps = apps.filter(x => x.id !== id); await saveToGitHub(); renderAdmin();
+  }
+
+  window.addEventListener("load", async () => {
+    updateAuthUI();
+    await loadFromGitHub();
+    if (location.hash.startsWith("#app=")) openAppPage(location.hash.replace("#app=", ""));
+  });
+</script>
 </body>
 </html>
